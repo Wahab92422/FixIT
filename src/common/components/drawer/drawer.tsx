@@ -5,9 +5,9 @@ import {useTheme} from '../../contexts/theme-context';
 import {User} from '../../data/models/domain';
 import {DrawerItem} from '@react-navigation/drawer';
 import {DrawerActions, useNavigation} from '@react-navigation/native';
-import {userLogout} from '../../redux/slice/auth/auth-slice';
+import {clearAllAuthStates, setCurrentUser, setLogoutLoading} from '../../redux/slice/auth/auth-slice';
 import store, {RootState} from '../../redux/store';
-import {PrefManager} from '../../services';
+import {HelperService, signOut} from '../../services';
 import {LogOut} from 'lucide-react-native';
 import React, {JSX, memo} from 'react';
 import {ScrollView, View} from 'react-native';
@@ -57,12 +57,17 @@ const Drawer = memo(({logoutLoading, currentUser}: IDrawerContentProps) => {
 
   const logout = async () => {
     navigation?.dispatch(DrawerActions.closeDrawer());
-    const refreshToken = await PrefManager.getString('refreshToken');
-    const payload = {
-      refreshToken: refreshToken,
-    };
-
-    dispatch(userLogout(payload));
+    dispatch(setLogoutLoading(true));
+    try {
+      await signOut();
+      dispatch(setCurrentUser(undefined));
+      dispatch(clearAllAuthStates());
+      HelperService.getInstance()?.clearAllStates();
+    } catch {
+      // ignore
+    } finally {
+      dispatch(setLogoutLoading(false));
+    }
   };
 
   const RenderDrawerItem = ({

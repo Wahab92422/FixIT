@@ -27,8 +27,12 @@ export type {
 export {
   createUserWithEmailAndPassword,
   FirebaseAuthService,
+  reauthenticateWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signOut,
   subscribeToAuthStateChanged,
+  updatePassword,
 } from './firebase-auth-service';
 export type { FirebaseAuthError, UserCredential } from './firebase-auth-service';
 export { HelperService } from './helper-service';

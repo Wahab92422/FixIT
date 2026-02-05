@@ -14,7 +14,7 @@ interface CustomerDoc {
   uid: string;
   fullName: string;
   phoneNumber: string;
-  email?: string;
+  email: string;
   city: string;
   area?: string;
   profileImage?: string;
@@ -32,7 +32,7 @@ function docToCustomer(id: string, data: Record<string, unknown> | undefined): C
     uid: d.uid ?? id,
     fullName: d.fullName ?? '',
     phoneNumber: d.phoneNumber ?? '',
-    email: d.email,
+    email: d.email ?? '',
     city: d.city ?? '',
     area: d.area,
     profileImage: d.profileImage,
@@ -47,7 +47,7 @@ export interface CreateCustomerProfileInput {
   uid: string;
   fullName: string;
   phoneNumber: string;
-  email?: string;
+  email: string;
   city: string;
   area?: string;
   profileImage?: string;
@@ -63,13 +63,14 @@ export async function createCustomerProfile(input: CreateCustomerProfileInput): 
   if (!fullName?.trim()) throw new Error('Full name is required.');
   if (!phoneNumber?.trim()) throw new Error('Phone number is required.');
   if (!city?.trim()) throw new Error('City is required.');
+  if (!email?.trim()) throw new Error('Email is required.');
   const id = uid.trim();
   const now = new Date().toISOString();
   const data: CustomerDoc = {
     uid: id,
     fullName: fullName.trim(),
     phoneNumber: phoneNumber.trim(),
-    email: email?.trim() || undefined,
+    email: email.trim(),
     city: city.trim(),
     area: area?.trim() || undefined,
     profileImage: profileImage?.trim() || '',

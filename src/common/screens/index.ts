@@ -1,9 +1,17 @@
-export { default as ForgotPasswordScreen } from './auth-screens/forgot-password-screen/forgot-password-screen';
-export { default as GetStartedScreen } from './auth-screens/get-started-screen/get-started-screen';
-export { default as LoginScreen } from './auth-screens/login-screen/login-screen';
-export { default as RegisterCustomerScreen } from './auth-screens/register-customer-screen/register-customer-screen';
-export { default as RegisterProviderScreen } from './auth-screens/register-provider-screen/register-provider-screen';
-export { default as ResetPasswordScreen } from './auth-screens/reset-password-screen/reset-password-screen';
-export { default as ChangePasswordScreen } from './main-screens/change-password-screen/change-password-screen';
-export { default as EditProfileScreen } from './main-screens/edit-profile-screen/edit-profile-screen';
-export { default as ProfileScreen } from './main-screens/profile-screen/profile-screen';
+// Auth common – shared get-started, forgot-password, reset-password
+export {
+  ForgotPasswordScreen,
+  GetStartedScreen,
+  ResetPasswordScreen,
+} from './auth/common';
+// Auth customer
+export { LoginScreen, RegisterCustomerScreen } from './auth/customer';
+// Auth provider
+export { RegisterProviderScreen } from './auth/provider';
+
+// Main common – shared between customer and provider
+export { ChangePasswordScreen, EditProfileScreen } from './main/common';
+
+// Main customer – default exports for backward compatibility
+export { CustomerDashboardScreen as DashboardScreen } from './main/customer';
+export { CustomerProfileScreen as ProfileScreen } from './main/customer';

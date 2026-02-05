@@ -1,5 +1,6 @@
-import {
+import auth, {
   createUserWithEmailAndPassword as firebaseCreateUser,
+  EmailAuthProvider,
   sendPasswordResetEmail as firebaseSendPasswordReset,
   signInWithEmailAndPassword as firebaseSignIn,
   signOut as firebaseSignOut,
@@ -57,8 +58,30 @@ export async function sendPasswordResetEmail(email: string): Promise<void> {
 
 /** Get the currently signed-in user, or null. */
 export function getCurrentUser(): FirebaseAuthTypes.User | null {
-  const auth = getAuth();
-  return auth.currentUser;
+  const a = getAuth();
+  return a.currentUser;
+}
+
+/**
+ * Reauthenticate the current user with email and password (e.g. before changing password).
+ */
+export async function reauthenticateWithEmailAndPassword(
+  email: string,
+  password: string,
+): Promise<void> {
+  const user = auth().currentUser;
+  if (!user) throw new Error('No user signed in');
+  const credential = EmailAuthProvider.credential(email, password);
+  await user.reauthenticateWithCredential(credential);
+}
+
+/**
+ * Update the current user's password. Requires recent authentication (e.g. call reauthenticateWithEmailAndPassword first).
+ */
+export async function updatePassword(newPassword: string): Promise<void> {
+  const user = auth().currentUser;
+  if (!user) throw new Error('No user signed in');
+  await user.updatePassword(newPassword);
 }
 
 /**
@@ -89,6 +112,8 @@ export const FirebaseAuthService = {
   sendPasswordResetEmail,
   getCurrentUser,
   subscribeToAuthStateChanged,
+  reauthenticateWithEmailAndPassword,
+  updatePassword,
 };
 
 export default FirebaseAuthService;

@@ -10,7 +10,7 @@ export interface Provider {
   uid: string;
   fullName: string;
   phoneNumber: string;
-  email?: string;
+  email: string;
 
   city: string;
   area?: string;

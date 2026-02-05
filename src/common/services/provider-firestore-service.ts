@@ -13,7 +13,7 @@ interface ProviderDoc {
   uid: string;
   fullName: string;
   phoneNumber: string;
-  email?: string;
+  email: string;
   city: string;
   area?: string;
   services: string[];
@@ -39,7 +39,7 @@ function docToProvider(id: string, data: Record<string, unknown> | undefined): P
     uid: d.uid ?? '',
     fullName: d.fullName ?? '',
     phoneNumber: d.phoneNumber ?? '',
-    email: d.email,
+    email: d.email ?? '',
     city: d.city ?? '',
     area: d.area,
     services: Array.isArray(d.services) ? d.services : [],
@@ -62,7 +62,7 @@ export interface CreateProviderProfileInput {
   uid: string;
   fullName: string;
   phoneNumber: string;
-  email?: string;
+  email: string;
   city: string;
   area?: string;
   services?: string[];
@@ -92,12 +92,13 @@ export async function createProviderProfile(input: CreateProviderProfileInput): 
   if (!fullName?.trim()) throw new Error('Full name is required.');
   if (!phoneNumber?.trim()) throw new Error('Phone number is required.');
   if (!city?.trim()) throw new Error('City is required.');
+  if (!email?.trim()) throw new Error('Email is required.');
   const now = new Date().toISOString();
   const data: ProviderDoc = {
     uid: uid.trim(),
     fullName: fullName.trim(),
     phoneNumber: phoneNumber.trim(),
-    email: email?.trim() || '',
+    email: email.trim(),
     city: city.trim(),
     area: area?.trim() || '',
     services: services ?? [],
