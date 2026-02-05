@@ -1,0 +1,48 @@
+export default {
+  Loading: 'Loading',
+  Success: 'Success',
+  Failure: 'Failure',
+  NotAvailable: 'N/A',
+
+  Error: {
+    UnknownError: 'Unknown Error',
+    NetworkError:
+      'Oops! Looks like you are not connected to the internet. Please try later.',
+    DnsResolutionError:
+      'Cannot connect to server. Please check the API URL or your internet connection.',
+    TimeoutError: 'Request timeout. Please try again.',
+    NetworkRequestFailed:
+      'Network request failed. Please check your connection.',
+    ConnectionTimeout: 'Connection timeout. Please try again.',
+    NetworkErrorGeneric: 'Network error. Please check your connection.',
+    NoResponseFromServer: 'No response from server. Please try again.',
+    InternetUnavailable: 'No internet connection available',
+    ServerError: 'Server error. Please try again later.',
+    Unauthorized: 'Unauthorized access. Please login again.',
+    Forbidden: 'Access denied. You do not have permission.',
+    NotFound: 'Resource not found.',
+    BadRequest: 'Invalid request. Please check your input.',
+    OopsSomethingWentWrong: 'Oops!\nSomething went wrong',
+    TeamNotedIssue: 'Our team has taken a note of this issue.',
+    AanotherDevice: 'You have been logged out due to login from another device',
+    SessionExpired: 'Session has been expired.',
+    InvalidToken: 'Refresh token has been expired',
+    HttpStatusCodes: {
+      '400': 'Bad Request - Invalid request sent to server',
+      '401': 'Unauthorized - Please login again',
+      '403': 'Forbidden - Access denied',
+      '404': 'Not Found - Resource not found',
+      '405': 'Method Not Allowed - Request method not supported',
+      '408': 'Request Timeout - Request timed out',
+      '409': 'Conflict - Resource conflict occurred',
+      '422': 'Unprocessable Entity - Invalid data provided',
+      '429': 'Too Many Requests - Rate limit exceeded',
+      '500': 'Internal Server Error - Server encountered an error',
+      '501': 'Not Implemented - Feature not available',
+      '502': 'Bad Gateway - Server communication error',
+      '503': 'Service Unavailable - Server temporarily unavailable',
+      '504': 'Gateway Timeout - Server timeout',
+      '505': 'HTTP Version Not Supported - Protocol not supported',
+    },
+  },
+};

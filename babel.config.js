@@ -1,0 +1,35 @@
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: [
+    [
+      'module-resolver',
+      {
+        root: ['./src'],
+        alias: {
+          '@components': './src/components',
+          '@screens': './src/screens',
+          '@navigation': './src/navigation',
+          '@services': './src/services',
+          '@store': './src/store',
+          '@utils': './src/utils',
+          '@types': './src/types',
+          '@app-types': './src/types',
+          '@app-configs': './src/configs',
+          '@configs': './src/configs',
+          '@constants': './src/constants',
+          '@contexts': './src/contexts',
+          '@redux': './src/redux',
+          '@domain-models': './src/data/models/domain',
+          '@dto-models': './src/data/models/dtos',
+          '@mappers': './src/data/mappers',
+          '@responses': './src/data/models/responses',
+          '@routes': './src/routes',
+          '@themes': './src/themes',
+          '@app-utils': './src/utils',
+        },
+        extensions: ['.js', '.ts', '.tsx', '.ios.js', '.android.js'],
+      },
+    ],
+    'react-native-worklets/plugin',
+  ],
+};

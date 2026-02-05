@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// FixIT Firestore Security Rules
+// Deploy: firebase deploy --only firestore:rules (from project or Firebase app directory)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+    function providerUid(providerId) {
+      return get(/databases/$(database)/documents/providers/$(providerId)).data.uid;
+    }
+    function isProviderFor(providerId) {
+      return isSignedIn() && providerUid(providerId) == request.auth.uid;
+    }
+
+    // ---------- config (app config: commission, ads, etc.) ----------
+    match /config/{docId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ---------- providers ----------
+    // Users can read providers (listing, detail). Write only by owner (uid) or admin.
+    match /providers/{providerId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ---------- bookings ----------
+    // Users create bookings; providers update status of their bookings.
+    match /bookings/{bookingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isAdmin() || isProviderFor(resource.data.providerId);
+      allow delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,6 @@
+BASE_URL=https:/$()/echoai.hawklogix.com
+AI_BASE_URL=https:/$()/echo360-echo360-uat-aqgrbscbbvfjffdp.eastus-01.azurewebsites.net/
+DICOM_BASE_URL=https:/$()/ohifview.netlify.app/viewer/
+ACCESS_KEY=DA25AA0F-F47F-4B0A-82C4-F3504752356D
+AI_ACCESS_KEY=ZYfp4sp@JF4
+PRODUCTION=true
