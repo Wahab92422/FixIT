@@ -1,5 +1,5 @@
-import {fonts} from '@constants';
-import {Platform, StyleSheet} from 'react-native';
+import { colors, fonts } from '@constants';
+import { Platform, StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   container: {
@@ -12,11 +12,11 @@ export const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: {width: 0, height: 4},
+        shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.08,
         shadowRadius: 16,
       },
-      android: {elevation: 4},
+      android: { elevation: 4 },
     }),
   },
   title: {
@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
     paddingVertical: 14,
     borderWidth: 1.5,
-    backgroundColor: 'transparent',
+    backgroundColor: colors.white,
   },
   btnText: {
     fontSize: 16,
