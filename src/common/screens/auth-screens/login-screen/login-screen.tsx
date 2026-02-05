@@ -132,10 +132,10 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
               <TouchableOpacity
                 style={styles.registerLinkContainer}
                 activeOpacity={1}
-                onPress={() => navigation.navigate('Register')}>
+                onPress={() => navigation.navigate('GetStarted')}>
                 <RNText
                   style={[styles.registerLinkText, {color: theme.primary}]}
-                  text="Don't have an account? Register"
+                  text="Don't have an account? Sign up"
                 />
               </TouchableOpacity>
             </View>

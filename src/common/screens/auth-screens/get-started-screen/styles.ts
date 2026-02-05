@@ -69,6 +69,13 @@ export const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: 14,
     paddingVertical: 16,
+    marginBottom: 14,
+  },
+  ctaTertiary: {
+    width: '100%',
+    borderWidth: 2,
+    borderRadius: 14,
+    paddingVertical: 16,
   },
   ctaSecondaryText: {
     fontSize: 17,

@@ -30,8 +30,14 @@ service cloud.firestore {
     // Users can read providers (listing, detail). Write only by owner (uid) or admin.
     match /providers/{providerId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ---------- customers ----------
+    // Each customer document id = Firebase Auth UID. Users can only read/write their own profile.
+    match /customers/{customerId} {
+      allow read, write: if isSignedIn() && request.auth.uid == customerId;
     }
 
     // ---------- bookings ----------

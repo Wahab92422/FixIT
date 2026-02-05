@@ -5,4 +5,6 @@ export {default as GetStartedScreen} from './auth-screens/get-started-screen/get
 export {default as LoginScreen} from './auth-screens/login-screen/login-screen';
 export {default as ProfileScreen} from './main-screens/profile-screen/profile-screen';
 export {default as RegisterScreen} from './auth-screens/register-screen/register-screen';
+export {default as RegisterCustomerScreen} from './auth-screens/register-customer-screen/register-customer-screen';
+export {default as RegisterProviderScreen} from './auth-screens/register-provider-screen/register-provider-screen';
 export {default as ResetPasswordScreen} from './auth-screens/reset-password-screen/reset-password-screen';

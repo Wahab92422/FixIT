@@ -25,9 +25,24 @@ export {
 } from './booking-firestore-service';
 export type {CreateBookingInput} from './booking-firestore-service';
 export {
+  createCustomerProfile,
+  getCustomerByUserId,
+  updateCustomerProfile,
+} from './customer-firestore-service';
+export type {
+  CreateCustomerProfileInput,
+  UpdateCustomerProfileInput,
+} from './customer-firestore-service';
+export {
+  createProviderProfile,
   getProviderByUserId,
   getProvidersByServiceAndCity,
   setProviderAvailability,
+  updateProviderProfile,
+} from './provider-firestore-service';
+export type {
+  CreateProviderProfileInput,
+  UpdateProviderProfileInput,
 } from './provider-firestore-service';
 export {default as Logger} from './log-service';
 export {default as SessionService} from './session-service';

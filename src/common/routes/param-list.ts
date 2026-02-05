@@ -7,6 +7,8 @@ export type AuthNavParamList = {
   GetStarted: undefined;
   Login: undefined;
   Register: undefined;
+  RegisterCustomer: undefined;
+  RegisterProvider: undefined;
   ForgotPassword: undefined;
   ResetPassword: {userInfo: User};
 };

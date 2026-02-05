@@ -1,6 +1,5 @@
 /**
- * Provider listing from Firestore.
- * Filter by service (category) + city; sort featured first, then by rating.
+ * Provider profile in Firestore. Single Provider domain model.
  */
 import type {Provider} from '../data/models/domain';
 import firestore from '@react-native-firebase/firestore';
@@ -9,22 +8,26 @@ import Logger from './log-service';
 const COLLECTION = 'providers';
 const LOG_TAG = 'provider-firestore-service';
 
-/** Firestore document shape (may have more fields). */
+/** Firestore document shape; must include uid for security rules. */
 interface ProviderDoc {
-  id: string;
-  userId?: string;
-  displayName: string;
+  uid: string;
+  fullName: string;
+  phoneNumber: string;
   email?: string;
-  phone?: string;
-  avatarUrl?: string;
-  services?: Array<{id: string; name: string; durationMinutes?: number; price?: number; description?: string}>;
-  verificationStatus?: string;
-  isFeatured?: boolean;
-  rating?: number;
-  city?: string;
-  serviceCategoryIds?: string[];
-  isAvailable?: boolean;
-  createdAt?: string;
+  city: string;
+  area?: string;
+  services: string[];
+  experienceYears: number;
+  profileImage?: string;
+  cnicNumber?: string;
+  rating: number;
+  totalReviews: number;
+  isVerified: boolean;
+  isFeatured: boolean;
+  availability: boolean;
+  location?: { latitude: number; longitude: number };
+  role: 'provider';
+  createdAt: string;
   updatedAt?: string;
 }
 
@@ -32,36 +35,159 @@ function docToProvider(
   id: string,
   data: Record<string, unknown> | undefined,
 ): Provider | null {
-  if (!data || typeof data.displayName !== 'string') return null;
+  if (!data || typeof data.fullName !== 'string') return null;
   const d = data as unknown as ProviderDoc;
   return {
     id,
-    userId: d.userId ?? '',
-    displayName: d.displayName ?? '',
+    uid: d.uid ?? '',
+    fullName: d.fullName ?? '',
+    phoneNumber: d.phoneNumber ?? '',
     email: d.email,
-    phone: d.phone,
-    avatarUrl: d.avatarUrl,
-    services: d.services ?? [],
-    verificationStatus: (d.verificationStatus as Provider['verificationStatus']) ?? 'pending',
+    city: d.city ?? '',
+    area: d.area,
+    services: Array.isArray(d.services) ? d.services : [],
+    experienceYears: typeof d.experienceYears === 'number' ? d.experienceYears : 0,
+    profileImage: d.profileImage,
+    cnicNumber: d.cnicNumber,
+    rating: typeof d.rating === 'number' ? d.rating : 0,
+    totalReviews: typeof d.totalReviews === 'number' ? d.totalReviews : 0,
+    isVerified: Boolean(d.isVerified),
     isFeatured: Boolean(d.isFeatured),
-    rating: d.rating,
-    city: d.city,
-    serviceCategoryIds: d.serviceCategoryIds,
-    isAvailable: Boolean(d.isAvailable),
-    createdAt: d.createdAt,
+    availability: Boolean(d.availability),
+    location: d.location,
+    role: 'provider',
+    createdAt: d.createdAt ?? '',
     updatedAt: d.updatedAt,
   };
 }
 
+export interface CreateProviderProfileInput {
+  uid: string;
+  fullName: string;
+  phoneNumber: string;
+  email?: string;
+  city: string;
+  area?: string;
+  services?: string[];
+  experienceYears?: number;
+  profileImage?: string;
+  cnicNumber?: string;
+}
+
 /**
- * Get provider document by linked user id (provider's user account).
+ * Create a provider profile. Sets uid for Firestore rules.
+ * @returns The created provider document id.
+ */
+export async function createProviderProfile(
+  input: CreateProviderProfileInput,
+): Promise<string> {
+  const {
+    uid,
+    fullName,
+    phoneNumber,
+    email,
+    city,
+    area,
+    services,
+    experienceYears,
+    profileImage,
+    cnicNumber,
+  } = input;
+  if (!uid?.trim()) throw new Error('Firebase Auth UID (uid) is required.');
+  if (!fullName?.trim()) throw new Error('Full name is required.');
+  if (!phoneNumber?.trim()) throw new Error('Phone number is required.');
+  if (!city?.trim()) throw new Error('City is required.');
+  const now = new Date().toISOString();
+  const data: ProviderDoc = {
+    uid: uid.trim(),
+    fullName: fullName.trim(),
+    phoneNumber: phoneNumber.trim(),
+    email: email?.trim() || undefined,
+    city: city.trim(),
+    area: area?.trim() || undefined,
+    services: services ?? [],
+    experienceYears: experienceYears ?? 0,
+    profileImage: profileImage?.trim() || undefined,
+    cnicNumber: cnicNumber?.trim() || undefined,
+    rating: 0,
+    totalReviews: 0,
+    isVerified: false,
+    isFeatured: false,
+    availability: true,
+    role: 'provider',
+    createdAt: now,
+    updatedAt: now,
+  };
+  try {
+    const ref = await firestore().collection(COLLECTION).add(data);
+    return ref.id;
+  } catch (e) {
+    Logger.log(LOG_TAG, e);
+    throw e;
+  }
+}
+
+export interface UpdateProviderProfileInput {
+  fullName?: string;
+  phoneNumber?: string;
+  email?: string;
+  city?: string;
+  area?: string;
+  services?: string[];
+  experienceYears?: number;
+  profileImage?: string;
+  cnicNumber?: string;
+  isVerified?: boolean;
+  isFeatured?: boolean;
+  availability?: boolean;
+  location?: { latitude: number; longitude: number };
+}
+
+/**
+ * Update provider profile. Only provided fields are updated.
+ */
+export async function updateProviderProfile(
+  providerId: string,
+  input: UpdateProviderProfileInput,
+): Promise<void> {
+  if (!providerId?.trim()) throw new Error('Provider id is required.');
+  const updates: Record<string, unknown> = {
+    updatedAt: new Date().toISOString(),
+  };
+  if (input.fullName !== undefined) updates.fullName = input.fullName.trim();
+  if (input.phoneNumber !== undefined) updates.phoneNumber = input.phoneNumber.trim();
+  if (input.email !== undefined) updates.email = input.email?.trim() || undefined;
+  if (input.city !== undefined) updates.city = input.city?.trim() || undefined;
+  if (input.area !== undefined) updates.area = input.area?.trim() || undefined;
+  if (input.services !== undefined) updates.services = input.services;
+  if (input.experienceYears !== undefined) updates.experienceYears = input.experienceYears;
+  if (input.profileImage !== undefined) updates.profileImage = input.profileImage?.trim() || undefined;
+  if (input.cnicNumber !== undefined) updates.cnicNumber = input.cnicNumber?.trim() || undefined;
+  if (input.isVerified !== undefined) updates.isVerified = input.isVerified;
+  if (input.isFeatured !== undefined) updates.isFeatured = input.isFeatured;
+  if (input.availability !== undefined) updates.availability = input.availability;
+  if (input.location !== undefined) updates.location = input.location;
+  if (Object.keys(updates).length <= 1) return;
+  try {
+    await firestore()
+      .collection(COLLECTION)
+      .doc(providerId.trim())
+      .update(updates);
+  } catch (e) {
+    Logger.log(LOG_TAG, e);
+    throw e;
+  }
+}
+
+/**
+ * Get provider by Firebase Auth UID (uid field).
  */
 export async function getProviderByUserId(userId: string): Promise<Provider | null> {
   if (!userId?.trim()) return null;
   try {
     const snapshot = await firestore()
       .collection(COLLECTION)
-      .where('userId', '==', userId.trim())
+      .where('uid', '==', userId.trim())
       .limit(1)
       .get();
     if (snapshot.empty) return null;
@@ -74,18 +200,18 @@ export async function getProviderByUserId(userId: string): Promise<Provider | nu
 }
 
 /**
- * Update provider availability. Creates field if missing.
+ * Update provider availability.
  */
 export async function setProviderAvailability(
   providerId: string,
-  isAvailable: boolean,
+  availability: boolean,
 ): Promise<void> {
   if (!providerId?.trim()) throw new Error('Provider id is required.');
   try {
     await firestore()
       .collection(COLLECTION)
       .doc(providerId.trim())
-      .update({ isAvailable, updatedAt: new Date().toISOString() });
+      .update({ availability, updatedAt: new Date().toISOString() });
   } catch (e) {
     Logger.log(LOG_TAG, e);
     throw e;
@@ -93,18 +219,16 @@ export async function setProviderAvailability(
 }
 
 /**
- * Fetch providers: filter by service category + optional city.
- * Sorted: featured first, then by rating (desc).
- * No UI redesign; client-side sort to avoid composite index.
+ * Fetch providers: filter by service (array-contains) + optional city. Sorted: featured first, then by rating.
  */
 export async function getProvidersByServiceAndCity(
-  serviceCategoryId: string,
+  serviceIdOrName: string,
   city?: string,
 ): Promise<Provider[]> {
   try {
     let query = firestore()
       .collection(COLLECTION)
-      .where('serviceCategoryIds', 'array-contains', serviceCategoryId);
+      .where('services', 'array-contains', serviceIdOrName);
 
     if (city != null && city.trim() !== '') {
       query = query.where('city', '==', city.trim());
@@ -117,12 +241,9 @@ export async function getProvidersByServiceAndCity(
       if (p) list.push(p);
     });
 
-    // Sort: featured first, then by rating (desc)
     list.sort((a, b) => {
       if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
-      const ra = a.rating ?? 0;
-      const rb = b.rating ?? 0;
-      return rb - ra;
+      return b.rating - a.rating;
     });
 
     return list;

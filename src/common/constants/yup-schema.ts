@@ -26,6 +26,55 @@ const registerSchema = Yup.object().shape({
     .min(8, 'Password must be at least 8 characters.'),
 });
 
+const registerCustomerSchema = Yup.object().shape({
+  email: Yup.string()
+    .required('Email is required.')
+    .email('Invalid email format.')
+    .matches(/^\S*$/, 'Email cannot contain spaces.'),
+  fullName: Yup.string()
+    .required('Full name is required.')
+    .min(2, 'Full name must be at least 2 characters.'),
+  phoneNumber: Yup.string()
+    .required('Phone number is required.')
+    .min(10, 'Enter a valid phone number.'),
+  city: Yup.string().required('City is required.').min(2, 'Enter a valid city.'),
+  area: Yup.string(),
+  password: Yup.string()
+    .required('Password is required.')
+    .min(8, 'Password must be at least 8 characters.'),
+  confirmPassword: Yup.string()
+    .required('Confirm password is required.')
+    .oneOf([Yup.ref('password')], 'Passwords must match.'),
+});
+
+const registerProviderSchema = Yup.object().shape({
+  email: Yup.string()
+    .required('Email is required.')
+    .email('Invalid email format.')
+    .matches(/^\S*$/, 'Email cannot contain spaces.'),
+  fullName: Yup.string()
+    .required('Full name is required.')
+    .min(2, 'Full name must be at least 2 characters.'),
+  phoneNumber: Yup.string()
+    .required('Phone number is required.')
+    .min(10, 'Enter a valid phone number.'),
+  city: Yup.string().required('City is required.').min(2, 'Enter a valid city.'),
+  area: Yup.string(),
+  services: Yup.string()
+    .required('Enter at least one service (e.g. Electrician, Plumber).')
+    .min(2, 'Enter at least one service.'),
+  experienceYears: Yup.number()
+    .required('Experience is required.')
+    .min(0, 'Must be 0 or more.')
+    .max(70, 'Enter a valid number.'),
+  password: Yup.string()
+    .required('Password is required.')
+    .min(8, 'Password must be at least 8 characters.'),
+  confirmPassword: Yup.string()
+    .required('Confirm password is required.')
+    .oneOf([Yup.ref('password')], 'Passwords must match.'),
+});
+
 const updateProfileSchema = Yup.object().shape({
   email: Yup.string()
     .required('Email is required.')
@@ -89,6 +138,8 @@ export {
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
+  registerCustomerSchema,
+  registerProviderSchema,
   resetSchema,
   updateProfileSchema,
 };

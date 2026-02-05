@@ -33,10 +33,22 @@ const GetStartedScreen = () => {
             textStyle={styles.ctaText}
           />
           <PrimaryButton
-            title="Create account"
-            onPress={() => navigation.navigate('Register')}
+            title="Sign up as Customer"
+            onPress={() => navigation.navigate('RegisterCustomer')}
             style={[
               styles.ctaSecondary,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.primary,
+              },
+            ]}
+            textStyle={[styles.ctaSecondaryText, {color: theme.primary}]}
+          />
+          <PrimaryButton
+            title="Sign up as Provider"
+            onPress={() => navigation.navigate('RegisterProvider')}
+            style={[
+              styles.ctaTertiary,
               {
                 backgroundColor: theme.surface,
                 borderColor: theme.primary,

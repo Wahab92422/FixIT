@@ -4,6 +4,10 @@
  */
 import React from 'react';
 import config from './common/configs';
+import { initializeFirebase } from './common/configs/firebase-config';
+
+// Initialize Firebase before any auth/firestore usage
+initializeFirebase();
 import CustomerApp from './customerApp/App';
 import ProviderApp from './providerApp/App';
 
