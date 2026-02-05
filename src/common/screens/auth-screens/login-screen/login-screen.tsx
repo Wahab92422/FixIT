@@ -1,5 +1,6 @@
 import {FormikInput, PrimaryButton, ProgressDialog, RNText} from '../../../components';
 import AuthWrapper from '../../../components/auth-wrapper';
+import config from '../../../configs';
 import {ScreenEnum, yupSchemas} from '../../../constants';
 import {useTheme} from '../../../contexts/theme-context';
 import {useIsFocused} from '@react-navigation/native';
@@ -7,7 +8,7 @@ import {clearAllAuthStates, userLogin} from '../../../redux/slice/auth/auth-slic
 import store, {RootState} from '../../../redux/store';
 import {Formik, FormikValues} from 'formik';
 import React, {memo, useEffect, useRef} from 'react';
-import {Keyboard, Text, TouchableOpacity, View} from 'react-native';
+import {Keyboard, TouchableOpacity, View} from 'react-native';
 import {connect} from 'react-redux';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -113,7 +114,7 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
               <TouchableOpacity
                 style={styles.forgotPasswordContainer}
                 activeOpacity={1}
-                onPress={() => navigate(ScreenEnum?.ForgotPassword)}>
+                onPress={() => navigate(ScreenEnum.ForgotPassword)}>
                 <RNText
                   style={[
                     styles.forgotPasswordText,
@@ -132,7 +133,13 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
               <TouchableOpacity
                 style={styles.registerLinkContainer}
                 activeOpacity={1}
-                onPress={() => navigation.navigate('GetStarted')}>
+                onPress={() =>
+                  navigation.navigate(
+                    config?.APP_VARIANT === 'provider'
+                      ? ScreenEnum.RegisterProvider
+                      : ScreenEnum.RegisterCustomer,
+                  )
+                }>
                 <RNText
                   style={[styles.registerLinkText, {color: theme.primary}]}
                   text="Don't have an account? Sign up"

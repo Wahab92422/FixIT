@@ -1,7 +1,6 @@
 export enum ScreenEnum {
   GetStarted = 'GetStarted',
   Login = 'Login',
-  Register = 'Register',
   RegisterCustomer = 'RegisterCustomer',
   RegisterProvider = 'RegisterProvider',
   ForgotPassword = 'ForgotPassword',

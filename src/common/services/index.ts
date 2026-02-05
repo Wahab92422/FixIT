@@ -2,28 +2,19 @@
  * Services barrel. Export all app services for use via @services.
  */
 
-export {showInterstitialAfterBooking} from './admob-interstitial-service';
+export { showInterstitialAfterBooking } from './admob-interstitial-service';
+export { ApiService } from './api-service';
 export {
   fetchAppConfig,
   getAppConfig,
   hydrateAppConfigFromCache,
 } from './app-config-firestore-service';
-export {ApiService} from './api-service';
-export {
-  FirebaseAuthService,
-  subscribeToAuthStateChanged,
-} from './firebase-auth-service';
-export type {
-  FirebaseAuthError,
-  UserCredential,
-} from './firebase-auth-service';
-export {HelperService} from './helper-service';
 export {
   createBooking,
   getBookingsByProviderId,
   updateBookingStatus,
 } from './booking-firestore-service';
-export type {CreateBookingInput} from './booking-firestore-service';
+export type { CreateBookingInput } from './booking-firestore-service';
 export {
   createCustomerProfile,
   getCustomerByUserId,
@@ -33,6 +24,15 @@ export type {
   CreateCustomerProfileInput,
   UpdateCustomerProfileInput,
 } from './customer-firestore-service';
+export {
+  createUserWithEmailAndPassword,
+  FirebaseAuthService,
+  signInWithEmailAndPassword,
+  subscribeToAuthStateChanged,
+} from './firebase-auth-service';
+export type { FirebaseAuthError, UserCredential } from './firebase-auth-service';
+export { HelperService } from './helper-service';
+export { default as Logger } from './log-service';
 export {
   createProviderProfile,
   getProviderByUserId,
@@ -44,7 +44,6 @@ export type {
   CreateProviderProfileInput,
   UpdateProviderProfileInput,
 } from './provider-firestore-service';
-export {default as Logger} from './log-service';
-export {default as SessionService} from './session-service';
+export { default as SessionService } from './session-service';
 /** Alias for SessionService (preferences/session storage). */
-export {default as PrefManager} from './session-service';
+export { default as PrefManager } from './session-service';

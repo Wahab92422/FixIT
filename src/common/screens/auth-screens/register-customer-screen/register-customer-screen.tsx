@@ -1,44 +1,36 @@
-import {
-  FormikInput,
-  PrimaryButton,
-  ProgressDialog,
-  RNText,
-} from '../../../components';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Formik, FormikValues } from 'formik';
+import React, { memo, useState } from 'react';
+import { Keyboard, TouchableOpacity, View } from 'react-native';
+import { FormikInput, PrimaryButton, ProgressDialog, RNText } from '../../../components';
 import AuthWrapper from '../../../components/auth-wrapper';
-import {yupSchemas} from '../../../constants';
-import {useTheme} from '../../../contexts/theme-context';
-import {User} from '../../../data/models/domain';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {AuthNavParamList} from '../../../routes/param-list';
-import {
-  createCustomerProfile,
-  createUserWithEmailAndPassword,
-} from '../../../services';
-import {setCurrentUser} from '../../../redux/slice/auth/auth-slice';
-import {setToastMessage} from '../../../redux/slice/common/toast-message-slice';
+import { ScreenEnum, yupSchemas } from '../../../constants';
+import { useTheme } from '../../../contexts/theme-context';
+import { User } from '../../../data/models/domain';
+import { setCurrentUser } from '../../../redux/slice/auth/auth-slice';
+import { setToastMessage } from '../../../redux/slice/common/toast-message-slice';
 import store from '../../../redux/store';
-import {Formik, FormikValues} from 'formik';
-import React, {memo, useState} from 'react';
-import {Keyboard, TouchableOpacity, View} from 'react-native';
-import {styles} from './styles';
+import { AuthNavParamList } from '../../../routes/param-list';
+import { createCustomerProfile, createUserWithEmailAndPassword } from '../../../services';
+import { styles } from './styles';
 
 const RegisterCustomerScreen = memo(() => {
-  const {theme} = useTheme();
+  const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<AuthNavParamList>>();
   const dispatch = store.store.dispatch;
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async (values: FormikValues) => {
     Keyboard.dismiss();
-    const {email, fullName, phoneNumber, city, area, password} = values;
+    const { email, fullName, phoneNumber, city, area, password } = values;
     setLoading(true);
     try {
-      const {user} = await createUserWithEmailAndPassword(
+      const userId = await createUserWithEmailAndPassword(
         (email as string).trim(),
         password as string,
       );
-      const uid = user.uid;
+      const uid = userId;
       await createCustomerProfile({
         uid,
         fullName: (fullName as string).trim(),
@@ -67,7 +59,7 @@ const RegisterCustomerScreen = memo(() => {
     } catch (e: unknown) {
       const message =
         e && typeof e === 'object' && 'message' in e
-          ? String((e as {message: string}).message)
+          ? String((e as { message: string }).message)
           : 'Registration failed. Please try again.';
       dispatch(setToastMessage(message));
     } finally {
@@ -76,11 +68,11 @@ const RegisterCustomerScreen = memo(() => {
   };
 
   const dynamicStyles = {
-    container: {backgroundColor: theme.primaryLight},
-    form: {backgroundColor: theme.surface, shadowColor: theme.black},
-    title: {color: theme.text},
-    subTitle: {color: theme.textTertiary},
-    loginLink: {color: theme.primary},
+    container: { backgroundColor: theme.primaryLight },
+    form: { backgroundColor: theme.surface, shadowColor: theme.black },
+    title: { color: theme.text },
+    subTitle: { color: theme.textTertiary },
+    loginLink: { color: theme.primary },
   };
 
   return (
@@ -98,11 +90,9 @@ const RegisterCustomerScreen = memo(() => {
           }}
           validationSchema={yupSchemas.registerCustomerSchema}
           onSubmit={handleRegister}>
-          {({handleSubmit, handleChange, values}) => (
+          {({ handleSubmit, handleChange, values }) => (
             <View style={[styles.form, dynamicStyles.form]}>
-              <RNText style={[styles.title, dynamicStyles.title]}>
-                Create customer account
-              </RNText>
+              <RNText style={[styles.title, dynamicStyles.title]}>Create customer account</RNText>
               <RNText style={[styles.subTitle, dynamicStyles.subTitle]}>
                 Sign up to book services
               </RNText>
@@ -170,7 +160,7 @@ const RegisterCustomerScreen = memo(() => {
               <TouchableOpacity
                 style={styles.loginLinkContainer}
                 activeOpacity={1}
-                onPress={() => navigation.navigate('Login')}>
+                onPress={() => navigation.navigate(ScreenEnum.Login)}>
                 <RNText
                   style={[styles.loginLinkText, dynamicStyles.loginLink]}
                   text="Already have an account? Sign in"

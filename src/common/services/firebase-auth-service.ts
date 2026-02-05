@@ -27,10 +27,10 @@ export interface UserCredential {
 export async function createUserWithEmailAndPassword(
   email: string,
   password: string,
-): Promise<UserCredential> {
+): Promise<string> {
   const auth = getAuth();
   const userCredential = await firebaseCreateUser(auth, email, password);
-  return { user: userCredential.user };
+  return userCredential.user?.uid ?? '';
 }
 
 /** Typed wrapper for signInWithEmailAndPassword (modular v9+). */

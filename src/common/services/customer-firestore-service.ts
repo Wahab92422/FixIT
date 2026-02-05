@@ -2,8 +2,8 @@
  * Customer profile in Firestore. Single Customer domain model.
  * Document id = Firebase Auth UID (uid).
  */
-import type {Customer} from '../data/models/domain';
 import firestore from '@react-native-firebase/firestore';
+import type { Customer } from '../data/models/domain';
 import Logger from './log-service';
 
 const COLLECTION = 'customers';
@@ -24,10 +24,7 @@ interface CustomerDoc {
   updatedAt?: string;
 }
 
-function docToCustomer(
-  id: string,
-  data: Record<string, unknown> | undefined,
-): Customer | null {
+function docToCustomer(id: string, data: Record<string, unknown> | undefined): Customer | null {
   if (!data || typeof data.fullName !== 'string') return null;
   const d = data as unknown as CustomerDoc;
   return {
@@ -60,10 +57,8 @@ export interface CreateCustomerProfileInput {
  * Create a customer profile. Document id = uid.
  * Fails if a profile for this uid already exists.
  */
-export async function createCustomerProfile(
-  input: CreateCustomerProfileInput,
-): Promise<string> {
-  const {uid, fullName, phoneNumber, email, city, area, profileImage} = input;
+export async function createCustomerProfile(input: CreateCustomerProfileInput): Promise<string> {
+  const { uid, fullName, phoneNumber, email, city, area, profileImage } = input;
   if (!uid?.trim()) throw new Error('User id (uid) is required.');
   if (!fullName?.trim()) throw new Error('Full name is required.');
   if (!phoneNumber?.trim()) throw new Error('Phone number is required.');
@@ -77,7 +72,7 @@ export async function createCustomerProfile(
     email: email?.trim() || undefined,
     city: city.trim(),
     area: area?.trim() || undefined,
-    profileImage: profileImage?.trim() || undefined,
+    profileImage: profileImage?.trim() || '',
     role: 'customer',
     isBlocked: false,
     createdAt: now,
@@ -103,10 +98,7 @@ export async function createCustomerProfile(
 export async function getCustomerByUserId(userId: string): Promise<Customer | null> {
   if (!userId?.trim()) return null;
   try {
-    const doc = await firestore()
-      .collection(COLLECTION)
-      .doc(userId.trim())
-      .get();
+    const doc = await firestore().collection(COLLECTION).doc(userId.trim()).get();
     if (!doc.exists) return null;
     return docToCustomer(doc.id, doc.data());
   } catch (e) {
@@ -141,14 +133,12 @@ export async function updateCustomerProfile(
   if (input.email !== undefined) updates.email = input.email?.trim() || undefined;
   if (input.city !== undefined) updates.city = input.city?.trim() || undefined;
   if (input.area !== undefined) updates.area = input.area?.trim() || undefined;
-  if (input.profileImage !== undefined) updates.profileImage = input.profileImage?.trim() || undefined;
+  if (input.profileImage !== undefined)
+    updates.profileImage = input.profileImage?.trim() || undefined;
   if (input.isBlocked !== undefined) updates.isBlocked = input.isBlocked;
   if (Object.keys(updates).length <= 1) return;
   try {
-    await firestore()
-      .collection(COLLECTION)
-      .doc(userId.trim())
-      .update(updates);
+    await firestore().collection(COLLECTION).doc(userId.trim()).update(updates);
   } catch (e) {
     Logger.log(LOG_TAG, e);
     throw e;

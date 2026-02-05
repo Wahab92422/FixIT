@@ -1,20 +1,13 @@
-import {fonts} from '../../constants';
-import {useTheme} from '../../contexts/theme-context';
-import React, {FC, ReactNode} from 'react';
-import {
-  Platform,
-  StyleProp,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
+import React, { FC, ReactNode } from 'react';
+import { Platform, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { fonts } from '../../constants';
+import { useTheme } from '../../contexts/theme-context';
 
+import { DrawerActions } from '@react-navigation/native';
+import { ArrowLeft, Menu, User } from 'lucide-react-native';
+import { navigationRef } from '../../navigation-helper';
+import { goBack } from '../../root-navigation';
 import RNText from '../rn-text';
-import {DrawerActions} from '@react-navigation/native';
-import {ArrowLeft, Menu, User} from 'lucide-react-native';
-import {navigationRef} from '../../navigation-helper';
-import {goBack} from '../../root-navigation';
 
 interface CustomHeaderProps {
   title: string;
@@ -37,7 +30,7 @@ const CustomHeader: FC<CustomHeaderProps> = ({
   onBackPress,
   isCapitalized = true,
 }) => {
-  const {theme} = useTheme();
+  const { theme } = useTheme();
   const openDrawer = () => {
     navigationRef.current.dispatch(DrawerActions.openDrawer());
   };
@@ -50,7 +43,7 @@ const CustomHeader: FC<CustomHeaderProps> = ({
     }
   };
 
-  const headerBg = {backgroundColor: theme.primary};
+  const headerBg = { backgroundColor: theme.primary };
   const iconColor = theme.textInverse;
   const titleColor = theme.textInverse;
 
@@ -63,7 +56,7 @@ const CustomHeader: FC<CustomHeaderProps> = ({
               activeOpacity={0.8}
               style={styles.iconTouch}
               onPress={onGoBackPress}
-              hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}>
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
               <ArrowLeft size={24} color={iconColor} />
             </TouchableOpacity>
           ) : (
@@ -72,14 +65,17 @@ const CustomHeader: FC<CustomHeaderProps> = ({
               disabled={!drawer}
               onPress={openDrawer}
               style={styles.iconTouch}
-              hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}>
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
               {drawer ? <Menu size={26} color={iconColor} /> : <View style={styles.empty} />}
             </TouchableOpacity>
           )}
         </View>
         <View style={styles.titleArea}>
           <RNText
-            style={[styles.title, {color: titleColor, textTransform: isCapitalized ? 'capitalize' : 'none'}]}
+            style={[
+              styles.title,
+              { color: titleColor, textTransform: isCapitalized ? 'capitalize' : 'none' },
+            ]}
             numberOfLines={1}
             ellipsizeMode="tail">
             {title}
@@ -105,13 +101,14 @@ const styles = StyleSheet.create({
   container: {
     minHeight: 56,
     paddingTop: Platform.OS === 'ios' ? 12 : 8,
+    paddingHorizontal: 16,
     width: '100%',
     borderBottomWidth: 0,
     ...Platform.select({
-      android: {elevation: 2},
+      android: { elevation: 2 },
       ios: {
         shadowColor: '#000',
-        shadowOffset: {width: 0, height: 1},
+        shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.1,
         shadowRadius: 2,
       },
@@ -119,7 +116,6 @@ const styles = StyleSheet.create({
   },
   mainWrapper: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
     justifyContent: 'space-between',
     alignItems: 'center',
     flex: 1,
@@ -127,8 +123,6 @@ const styles = StyleSheet.create({
   },
   sideArea: {
     flex: 0.2,
-    alignItems: 'center',
-    justifyContent: 'center',
     minWidth: 44,
   },
   iconTouch: {

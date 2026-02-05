@@ -1,8 +1,8 @@
 /**
  * Provider profile in Firestore. Single Provider domain model.
  */
-import type {Provider} from '../data/models/domain';
 import firestore from '@react-native-firebase/firestore';
+import type { Provider } from '../data/models/domain';
 import Logger from './log-service';
 
 const COLLECTION = 'providers';
@@ -31,10 +31,7 @@ interface ProviderDoc {
   updatedAt?: string;
 }
 
-function docToProvider(
-  id: string,
-  data: Record<string, unknown> | undefined,
-): Provider | null {
+function docToProvider(id: string, data: Record<string, unknown> | undefined): Provider | null {
   if (!data || typeof data.fullName !== 'string') return null;
   const d = data as unknown as ProviderDoc;
   return {
@@ -78,9 +75,7 @@ export interface CreateProviderProfileInput {
  * Create a provider profile. Sets uid for Firestore rules.
  * @returns The created provider document id.
  */
-export async function createProviderProfile(
-  input: CreateProviderProfileInput,
-): Promise<string> {
+export async function createProviderProfile(input: CreateProviderProfileInput): Promise<string> {
   const {
     uid,
     fullName,
@@ -102,13 +97,13 @@ export async function createProviderProfile(
     uid: uid.trim(),
     fullName: fullName.trim(),
     phoneNumber: phoneNumber.trim(),
-    email: email?.trim() || undefined,
+    email: email?.trim() || '',
     city: city.trim(),
-    area: area?.trim() || undefined,
+    area: area?.trim() || '',
     services: services ?? [],
     experienceYears: experienceYears ?? 0,
-    profileImage: profileImage?.trim() || undefined,
-    cnicNumber: cnicNumber?.trim() || undefined,
+    profileImage: profileImage?.trim() || '',
+    cnicNumber: cnicNumber?.trim() || '',
     rating: 0,
     totalReviews: 0,
     isVerified: false,
@@ -161,7 +156,8 @@ export async function updateProviderProfile(
   if (input.area !== undefined) updates.area = input.area?.trim() || undefined;
   if (input.services !== undefined) updates.services = input.services;
   if (input.experienceYears !== undefined) updates.experienceYears = input.experienceYears;
-  if (input.profileImage !== undefined) updates.profileImage = input.profileImage?.trim() || undefined;
+  if (input.profileImage !== undefined)
+    updates.profileImage = input.profileImage?.trim() || undefined;
   if (input.cnicNumber !== undefined) updates.cnicNumber = input.cnicNumber?.trim() || undefined;
   if (input.isVerified !== undefined) updates.isVerified = input.isVerified;
   if (input.isFeatured !== undefined) updates.isFeatured = input.isFeatured;
@@ -169,10 +165,7 @@ export async function updateProviderProfile(
   if (input.location !== undefined) updates.location = input.location;
   if (Object.keys(updates).length <= 1) return;
   try {
-    await firestore()
-      .collection(COLLECTION)
-      .doc(providerId.trim())
-      .update(updates);
+    await firestore().collection(COLLECTION).doc(providerId.trim()).update(updates);
   } catch (e) {
     Logger.log(LOG_TAG, e);
     throw e;
