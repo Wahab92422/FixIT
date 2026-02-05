@@ -49,6 +49,7 @@ export type MainNavParamList = {
   BottomTabNav: undefined;
   ChangePassword: undefined;
   EditProfile: undefined;
+  ProviderOnboarding: undefined;
 };
 
 //------------------------------------

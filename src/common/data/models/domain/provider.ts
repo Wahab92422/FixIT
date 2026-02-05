@@ -38,4 +38,7 @@ export interface Provider {
 
   createdAt: string;
   updatedAt?: string;
+
+  /** True when provider has completed the post-signup onboarding (profile completion). */
+  onboardingComplete?: boolean;
 }

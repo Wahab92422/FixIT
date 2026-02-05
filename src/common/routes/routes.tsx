@@ -1,7 +1,5 @@
-import { User } from '../data/models/domain';
 import NetInfo from '@react-native-community/netinfo';
 import { NavigationContainer } from '@react-navigation/native';
-import { RootState } from '../redux/store';
 import React, { useEffect } from 'react';
 import { StatusBar } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
@@ -10,8 +8,10 @@ import SplashScreen from 'react-native-splash-screen';
 import { connect } from 'react-redux';
 import { ToastView } from '../components';
 import { useTheme } from '../contexts/theme-context';
+import { User } from '../data/models/domain';
 import { isReadyRef, navigationRef, routeNameRef } from '../navigation-helper';
-import { HelperService } from '../services';
+import { RootState } from '../redux/store';
+import { HelperService, seedServicesOnStartup } from '../services';
 import AuthNav from './auth/auth.routes';
 import DrawerNavRoutes from './main/drawer-nav.routes';
 import { getRoutesStyles } from './style';
@@ -31,6 +31,10 @@ const mapStateToProps = (state: RootState) => {
 const Routes: React.FC<IProps> = ({ currentUser, toastMessage }) => {
   const { theme } = useTheme();
   const styles = getRoutesStyles(theme);
+
+  useEffect(() => {
+    seedServicesOnStartup();
+  }, []);
 
   useEffect(() => {
     const unsubscribe = NetInfo?.addEventListener(state => {

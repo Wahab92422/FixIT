@@ -11,4 +11,5 @@ export enum ScreenEnum {
   Profile = 'Profile',
   EditProfile = 'EditProfile',
   ChangePassword = 'ChangePassword',
+  ProviderOnboarding = 'ProviderOnboarding',
 }

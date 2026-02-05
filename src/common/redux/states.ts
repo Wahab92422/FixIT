@@ -1,4 +1,4 @@
-import {User} from '../data/models/domain';
+import { User } from '../data/models/domain';
 
 export type BaseState<T> = {
   loading: boolean;
@@ -17,6 +17,8 @@ export interface DropDownType {
 }
 export type AuthState = {
   currentUser?: User;
+  /** For provider: true when they have completed the onboarding (profile completion) screen. */
+  onboardingComplete: boolean;
   loginLoading: boolean;
   signupLoading: boolean;
   forgotPasswordLoading: boolean;

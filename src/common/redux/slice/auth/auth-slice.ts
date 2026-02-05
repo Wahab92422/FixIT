@@ -1,9 +1,10 @@
-import {User} from '../../../data/models/domain';
-import {AuthState} from '../../states';
-import {createSlice, type PayloadAction} from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { User } from '../../../data/models/domain';
+import { AuthState } from '../../states';
 
 const initialState: AuthState = {
   currentUser: undefined,
+  onboardingComplete: true,
   loginLoading: false,
   signupLoading: false,
   forgotPasswordLoading: false,
@@ -20,10 +21,13 @@ const authSlice = createSlice({
     setCurrentUser: (state, action: PayloadAction<User | undefined>) => {
       state.currentUser = action.payload;
     },
-    updateCurrentUser: (state, action: PayloadAction<{fullName: string}>) => {
-      const {fullName} = action.payload;
+    setOnboardingComplete: (state, action: PayloadAction<boolean>) => {
+      state.onboardingComplete = action.payload;
+    },
+    updateCurrentUser: (state, action: PayloadAction<{ fullName: string }>) => {
+      const { fullName } = action.payload;
       if (state.currentUser) {
-        state.currentUser = {...state.currentUser, name: fullName};
+        state.currentUser = { ...state.currentUser, name: fullName };
       }
     },
     setLoginLoading: (state, action: PayloadAction<boolean>) => {
@@ -49,6 +53,7 @@ const authSlice = createSlice({
     },
     clearAllAuthStates: state => {
       state.currentUser = initialState.currentUser;
+      state.onboardingComplete = initialState.onboardingComplete;
       state.loginLoading = initialState.loginLoading;
       state.signupLoading = initialState.signupLoading;
       state.forgotPasswordLoading = initialState.forgotPasswordLoading;
@@ -63,6 +68,7 @@ const authSlice = createSlice({
 const authReducer = authSlice.reducer;
 export const {
   setCurrentUser,
+  setOnboardingComplete,
   updateCurrentUser,
   setLoginLoading,
   setSignupLoading,

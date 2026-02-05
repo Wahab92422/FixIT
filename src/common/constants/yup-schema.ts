@@ -60,9 +60,7 @@ const registerProviderSchema = Yup.object().shape({
     .min(10, 'Enter a valid phone number.'),
   city: Yup.string().required('City is required.').min(2, 'Enter a valid city.'),
   area: Yup.string(),
-  services: Yup.string()
-    .required('Enter at least one service (e.g. Electrician, Plumber).')
-    .min(2, 'Enter at least one service.'),
+  services: Yup.array().of(Yup.string().required()).min(1, 'Select at least one service.'),
   experienceYears: Yup.number()
     .required('Experience is required.')
     .min(0, 'Must be 0 or more.')
@@ -137,9 +135,9 @@ export {
   changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
-  registerSchema,
   registerCustomerSchema,
   registerProviderSchema,
+  registerSchema,
   resetSchema,
   updateProfileSchema,
 };

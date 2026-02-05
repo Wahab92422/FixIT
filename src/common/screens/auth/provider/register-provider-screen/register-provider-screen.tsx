@@ -1,29 +1,34 @@
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Formik, FormikValues } from 'formik';
-import React, { memo } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import { Keyboard, TouchableOpacity, View } from 'react-native';
 import { connect } from 'react-redux';
-import { FormikInput, PrimaryButton, ProgressDialog, RNText } from '../../../../components';
+import {
+  FormikInput,
+  FormikMultiSelectDropDown,
+  PrimaryButton,
+  ProgressDialog,
+  RNText,
+} from '../../../../components';
 import AuthWrapper from '../../../../components/auth-wrapper';
 import { ScreenEnum, yupSchemas } from '../../../../constants';
 import { useTheme } from '../../../../contexts/theme-context';
 import { User } from '../../../../data/models/domain';
-import { setCurrentUser, setSignupLoading } from '../../../../redux/slice/auth/auth-slice';
+import {
+  setCurrentUser,
+  setOnboardingComplete,
+  setSignupLoading,
+} from '../../../../redux/slice/auth/auth-slice';
 import { setToastMessage } from '../../../../redux/slice/common/toast-message-slice';
 import store, { RootState } from '../../../../redux/store';
 import { AuthNavParamList } from '../../../../routes/param-list';
-import { createProviderProfile, createUserWithEmailAndPassword } from '../../../../services';
+import {
+  createProviderProfile,
+  createUserWithEmailAndPassword,
+  getActiveServices,
+} from '../../../../services';
 import { styles } from './styles';
-
-/** Parse "Electrician, Plumber" or "Electrician\nPlumber" into trimmed string[]. */
-function parseServicesInput(value: string): string[] {
-  if (!value?.trim()) return [];
-  return value
-    .split(/[,\n]+/)
-    .map(s => s.trim())
-    .filter(Boolean);
-}
 
 interface IProps {
   signupLoading: boolean;
@@ -37,14 +42,19 @@ const RegisterProviderScreen = memo(({ signupLoading }: IProps) => {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<AuthNavParamList>>();
   const dispatch = store.store.dispatch;
+  const [serviceOptions, setServiceOptions] = useState<Array<{ label: string; value: string }>>([]);
+
+  useEffect(() => {
+    getActiveServices().then(setServiceOptions);
+  }, []);
 
   const handleRegister = async (values: FormikValues) => {
     Keyboard.dismiss();
     const { email, fullName, phoneNumber, city, area, services, experienceYears, password } =
       values;
-    const servicesList = parseServicesInput((services as string) || '');
+    const servicesList = Array.isArray(services) ? services.map(String) : [];
     if (servicesList.length === 0) {
-      dispatch(setToastMessage('Enter at least one service.'));
+      dispatch(setToastMessage('Select at least one service.'));
       return;
     }
     dispatch(setSignupLoading(true));
@@ -80,7 +90,8 @@ const RegisterProviderScreen = memo(({ signupLoading }: IProps) => {
         refreshToken: 'firebase',
       };
       dispatch(setCurrentUser(minimalUser));
-      dispatch(setToastMessage('Account created. Welcome!'));
+      dispatch(setOnboardingComplete(false));
+      dispatch(setToastMessage('Account created. Complete your profile to get started.'));
     } catch (e: unknown) {
       const message =
         e && typeof e === 'object' && 'message' in e
@@ -110,7 +121,7 @@ const RegisterProviderScreen = memo(({ signupLoading }: IProps) => {
             phoneNumber: '',
             city: '',
             area: '',
-            services: '',
+            services: [] as string[],
             experienceYears: '',
             password: '',
             confirmPassword: '',
@@ -162,12 +173,15 @@ const RegisterProviderScreen = memo(({ signupLoading }: IProps) => {
                 value={values.area}
                 onChangeText={handleChange('area')}
               />
-              <FormikInput
+              <FormikMultiSelectDropDown
                 name="services"
                 label="Services"
-                placeholder="e.g. Electrician, Plumber (comma-separated)"
-                value={values.services}
-                onChangeText={handleChange('services')}
+                placeholder="Select services you offer"
+                items={serviceOptions}
+                isRequired
+                containerStyle={styles.inputContainer}
+                searchable
+                showSelectAll={false}
               />
               <FormikInput
                 name="experienceYears"

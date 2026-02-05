@@ -29,6 +29,7 @@ interface ProviderDoc {
   role: 'provider';
   createdAt: string;
   updatedAt?: string;
+  onboardingComplete?: boolean;
 }
 
 function docToProvider(id: string, data: Record<string, unknown> | undefined): Provider | null {
@@ -55,6 +56,7 @@ function docToProvider(id: string, data: Record<string, unknown> | undefined): P
     role: 'provider',
     createdAt: d.createdAt ?? '',
     updatedAt: d.updatedAt,
+    onboardingComplete: Boolean(d.onboardingComplete),
   };
 }
 
@@ -93,6 +95,7 @@ export async function createProviderProfile(input: CreateProviderProfileInput): 
   if (!phoneNumber?.trim()) throw new Error('Phone number is required.');
   if (!city?.trim()) throw new Error('City is required.');
   if (!email?.trim()) throw new Error('Email is required.');
+  const id = uid.trim();
   const now = new Date().toISOString();
   const data: ProviderDoc = {
     uid: uid.trim(),
@@ -113,10 +116,11 @@ export async function createProviderProfile(input: CreateProviderProfileInput): 
     role: 'provider',
     createdAt: now,
     updatedAt: now,
+    onboardingComplete: false,
   };
   try {
-    const ref = await firestore().collection(COLLECTION).add(data);
-    return ref.id;
+    await firestore().collection(COLLECTION).doc(id).set(data);
+    return id;
   } catch (e) {
     Logger.log(LOG_TAG, e);
     throw e;
@@ -137,6 +141,7 @@ export interface UpdateProviderProfileInput {
   isFeatured?: boolean;
   availability?: boolean;
   location?: { latitude: number; longitude: number };
+  onboardingComplete?: boolean;
 }
 
 /**
@@ -164,6 +169,7 @@ export async function updateProviderProfile(
   if (input.isFeatured !== undefined) updates.isFeatured = input.isFeatured;
   if (input.availability !== undefined) updates.availability = input.availability;
   if (input.location !== undefined) updates.location = input.location;
+  if (input.onboardingComplete !== undefined) updates.onboardingComplete = input.onboardingComplete;
   if (Object.keys(updates).length <= 1) return;
   try {
     await firestore().collection(COLLECTION).doc(providerId.trim()).update(updates);
@@ -179,13 +185,8 @@ export async function updateProviderProfile(
 export async function getProviderByUserId(userId: string): Promise<Provider | null> {
   if (!userId?.trim()) return null;
   try {
-    const snapshot = await firestore()
-      .collection(COLLECTION)
-      .where('uid', '==', userId.trim())
-      .limit(1)
-      .get();
-    if (snapshot.empty) return null;
-    const doc = snapshot.docs[0];
+    const doc = await firestore().collection(COLLECTION).doc(userId.trim()).get();
+    if (!doc.exists) return null;
     return docToProvider(doc.id, doc.data());
   } catch (e) {
     Logger.log(LOG_TAG, e);

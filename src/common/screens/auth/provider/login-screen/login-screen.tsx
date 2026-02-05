@@ -1,22 +1,26 @@
-import {FormikInput, PrimaryButton, ProgressDialog, RNText} from '../../../../components';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Formik, FormikValues } from 'formik';
+import React, { memo, useEffect, useRef } from 'react';
+import { Keyboard, TouchableOpacity, View } from 'react-native';
+import { connect } from 'react-redux';
+import { FormikInput, PrimaryButton, ProgressDialog, RNText } from '../../../../components';
 import AuthWrapper from '../../../../components/auth-wrapper';
-import {ScreenEnum, yupSchemas} from '../../../../constants';
-import {useTheme} from '../../../../contexts/theme-context';
-import {User} from '../../../../data/models/domain';
-import {useIsFocused} from '@react-navigation/native';
-import {clearAllAuthStates, setCurrentUser, setLoginLoading} from '../../../../redux/slice/auth/auth-slice';
-import {setToastMessage} from '../../../../redux/slice/common/toast-message-slice';
-import store, {RootState} from '../../../../redux/store';
-import {Formik, FormikValues} from 'formik';
-import React, {memo, useEffect, useRef} from 'react';
-import {Keyboard, TouchableOpacity, View} from 'react-native';
-import {connect} from 'react-redux';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {AuthNavParamList} from '../../../../routes/param-list';
-import {navigate} from '../../../../root-navigation';
-import {getProviderByUserId, signInWithEmailAndPassword} from '../../../../services';
-import {styles} from './style';
+import { ScreenEnum, yupSchemas } from '../../../../constants';
+import { useTheme } from '../../../../contexts/theme-context';
+import { User } from '../../../../data/models/domain';
+import {
+  clearAllAuthStates,
+  setCurrentUser,
+  setLoginLoading,
+  setOnboardingComplete,
+} from '../../../../redux/slice/auth/auth-slice';
+import { setToastMessage } from '../../../../redux/slice/common/toast-message-slice';
+import store, { RootState } from '../../../../redux/store';
+import { navigate } from '../../../../root-navigation';
+import { AuthNavParamList } from '../../../../routes/param-list';
+import { getProviderByUserId, signInWithEmailAndPassword } from '../../../../services';
+import { styles } from './style';
 
 function providerToUser(id: string, fullName: string, email: string): User {
   return {
@@ -46,8 +50,8 @@ const mapStateToProps = (state: RootState) => {
   };
 };
 
-const LoginScreen = memo(({loginLoading}: IProps) => {
-  const {theme} = useTheme();
+const LoginScreen = memo(({ loginLoading }: IProps) => {
+  const { theme } = useTheme();
   const dispatch = store.store.dispatch;
   const navigation = useNavigation<NativeStackNavigationProp<AuthNavParamList>>();
   const isFocused = useIsFocused();
@@ -64,13 +68,13 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
   }, [isFocused]);
 
   const handleLogin = async (values: FormikValues, callBack: Function) => {
-    const {username, password} = values;
+    const { username, password } = values;
     Keyboard.dismiss();
     const email = username?.trim();
     if (!email || !password) return;
     dispatch(setLoginLoading(true));
     try {
-      const {user} = await signInWithEmailAndPassword(email, password);
+      const { user } = await signInWithEmailAndPassword(email, password);
       const uid = user?.uid ?? '';
       const profile = await getProviderByUserId(uid);
       if (!profile) {
@@ -79,11 +83,12 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
       }
       const appUser = providerToUser(profile.id, profile.fullName, profile.email);
       dispatch(setCurrentUser(appUser));
+      dispatch(setOnboardingComplete(profile.onboardingComplete ?? false));
       callBack?.();
     } catch (e: unknown) {
       const message =
         e && typeof e === 'object' && 'message' in e
-          ? String((e as {message: string}).message)
+          ? String((e as { message: string }).message)
           : 'Sign in failed. Please try again.';
       dispatch(setToastMessage(message));
     } finally {
@@ -92,14 +97,14 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
   };
 
   const dynamicStyles = {
-    container: {backgroundColor: theme.primaryLight},
+    container: { backgroundColor: theme.primaryLight },
     form: {
       backgroundColor: theme.surface,
       shadowColor: theme.black,
     },
-    title: {color: theme.text},
-    subTitle: {color: theme.textTertiary},
-    forgotPasswordText: {color: theme.primaryLight},
+    title: { color: theme.text },
+    subTitle: { color: theme.textTertiary },
+    forgotPasswordText: { color: theme.primaryLight },
   };
 
   return (
@@ -112,10 +117,10 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
             password: '',
           }}
           validationSchema={yupSchemas.loginSchema}
-          onSubmit={(values: FormikValues, {resetForm}) => {
+          onSubmit={(values: FormikValues, { resetForm }) => {
             handleLogin(values, resetForm);
           }}>
-          {({handleSubmit, handleChange, values, errors, touched}) => (
+          {({ handleSubmit, handleChange, values, errors, touched }) => (
             <View style={[styles.form, dynamicStyles.form]}>
               <RNText style={[styles.title, dynamicStyles.title]}>Sign in</RNText>
               <RNText style={[styles.subTitle, dynamicStyles.subTitle]}>
@@ -148,10 +153,7 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
                 activeOpacity={1}
                 onPress={() => navigate(ScreenEnum.ForgotPassword)}>
                 <RNText
-                  style={[
-                    styles.forgotPasswordText,
-                    dynamicStyles.forgotPasswordText,
-                  ]}
+                  style={[styles.forgotPasswordText, dynamicStyles.forgotPasswordText]}
                   text={'Forgot password?'}
                 />
               </TouchableOpacity>
@@ -167,7 +169,7 @@ const LoginScreen = memo(({loginLoading}: IProps) => {
                 activeOpacity={1}
                 onPress={() => navigation.navigate(ScreenEnum.RegisterProvider)}>
                 <RNText
-                  style={[styles.registerLinkText, {color: theme.primary}]}
+                  style={[styles.registerLinkText, { color: theme.primary }]}
                   text="Don't have an account? Sign up"
                 />
               </TouchableOpacity>
