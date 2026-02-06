@@ -1,4 +1,4 @@
-import {combineReducers, configureStore} from '@reduxjs/toolkit';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import {
   FLUSH,
   PAUSE,
@@ -13,8 +13,14 @@ import {
 import PrefManager from '../services/session-service';
 import {
   authReducer,
+  bookingRequestReducer,
+  bookingsReducer,
   netInfoReducer,
   permissionReducer,
+  providerDashboardReducer,
+  providerDetailsReducer,
+  providerSelectionReducer,
+  servicesReducer,
   themeReducer,
   toastReducer,
 } from './slice';
@@ -25,6 +31,12 @@ const rootReducer = combineReducers({
   permission: permissionReducer,
   auth: authReducer,
   theme: themeReducer,
+  services: servicesReducer,
+  bookings: bookingsReducer,
+  bookingRequest: bookingRequestReducer,
+  providerDetails: providerDetailsReducer,
+  providerSelection: providerSelectionReducer,
+  providerDashboard: providerDashboardReducer,
 });
 
 const encryptStorage = {
@@ -36,7 +48,15 @@ const encryptStorage = {
 const persistConfig = {
   key: 'root',
   storage: encryptStorage,
-  blacklist: ['toast', 'netInfo', 'permission'],
+  blacklist: [
+    'toast',
+    'netInfo',
+    'permission',
+    'bookingRequest',
+    'providerDetails',
+    'providerSelection',
+    'providerDashboard',
+  ],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
@@ -66,4 +86,4 @@ export type RootState = ReturnType<typeof store.getState>;
 // Optional convenience exports
 export const storeDispatch = store.dispatch;
 export const storeState = store.getState;
-export default {store, persistor};
+export default { store, persistor };

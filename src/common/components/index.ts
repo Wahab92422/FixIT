@@ -1,5 +1,6 @@
 export { default as AuthWrapper } from './auth-wrapper';
 export { default as BlurView } from './blur-view';
+export { BookingCard } from './booking-card';
 export { default as BottomTabBar } from './bottom-tabs/bottom-tab-bar';
 export { default as CustomImage } from './custom-image';
 export { default as Drawer } from './drawer/drawer';

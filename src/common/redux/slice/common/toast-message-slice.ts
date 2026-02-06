@@ -1,5 +1,5 @@
-import { ToastState } from '../../states';
 import { createSlice } from '@reduxjs/toolkit';
+import { ToastState } from '../../states';
 
 //-------------------------------
 const initialState: ToastState = {

@@ -4,6 +4,12 @@ import { connect } from 'react-redux';
 import { ScreenEnum } from '../../constants';
 import { RootState } from '../../redux/store';
 import { ChangePasswordScreen, EditProfileScreen } from '../../screens/main/common';
+import {
+  AppointmentDetailsScreen,
+  BookingRequestScreen,
+  ProviderDetailsScreen,
+  ProviderSelectionScreen,
+} from '../../screens/main/customer';
 import ProviderOnboardingScreen from '../../screens/main/provider/onboarding-screen/onboarding-screen';
 import { MainNavParamList } from '../param-list';
 import CustomerBottomTabNav from './customer-bottom-tabs.routes';
@@ -28,6 +34,10 @@ const MainNav: React.FC<IProps> = ({ userRole, onboardingComplete }) => {
       <Screen name={ScreenEnum.EditProfile} component={EditProfileScreen} />
       <Screen name={ScreenEnum.ChangePassword} component={ChangePasswordScreen} />
       <Screen name={ScreenEnum.ProviderOnboarding} component={ProviderOnboardingScreen} />
+      <Screen name={ScreenEnum.ProviderSelection} component={ProviderSelectionScreen} />
+      <Screen name={ScreenEnum.ProviderDetails} component={ProviderDetailsScreen} />
+      <Screen name={ScreenEnum.BookingRequest} component={BookingRequestScreen} />
+      <Screen name={ScreenEnum.AppointmentDetails} component={AppointmentDetailsScreen} />
     </Navigator>
   );
 };

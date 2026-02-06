@@ -1,5 +1,5 @@
-import {fonts} from '../../../../constants';
-import {Platform, StyleSheet} from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import { fonts } from '../../../../constants';
 
 export const styles = StyleSheet.create({
   container: {
@@ -21,11 +21,11 @@ export const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: {width: 0, height: 2},
+        shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.06,
         shadowRadius: 12,
       },
-      android: {elevation: 3},
+      android: { elevation: 3 },
     }),
   },
   welcomeIconWrap: {
@@ -65,11 +65,11 @@ export const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: {width: 0, height: 1},
+        shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.04,
         shadowRadius: 8,
       },
-      android: {elevation: 2},
+      android: { elevation: 2 },
     }),
   },
   quickLabel: {
@@ -82,4 +82,45 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.MONASANS_MEDIUM,
     marginTop: 2,
   },
+  availabilityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 16,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.06)',
+  },
+  availabilityLabel: { fontSize: 15, fontFamily: fonts.MONASANS_MEDIUM },
+  earningsCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 20,
+    gap: 10,
+  },
+  earningsLabel: { flex: 1, fontSize: 14, fontFamily: fonts.MONASANS_MEDIUM },
+  earningsValue: { fontSize: 18, fontFamily: fonts.MONASANS_BOLD },
+  sectionTitle: { fontSize: 16, fontFamily: fonts.MONASANS_SEMIBOLD, marginBottom: 12 },
+  centered: { paddingVertical: 24, alignItems: 'center' },
+  emptyCard: {
+    padding: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  emptyText: { marginTop: 8, fontSize: 14, fontFamily: fonts.MONASANS_MEDIUM },
+  bookingList: { gap: 12 },
+  bookingCard: {
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  bookingStatus: { fontSize: 14, fontFamily: fonts.MONASANS_SEMIBOLD, textTransform: 'capitalize' },
+  bookingMeta: { fontSize: 13, fontFamily: fonts.MONASANS_REGULAR, marginTop: 4 },
+  actionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  actionBtn: { minWidth: 80 },
+  inlineLoader: { paddingVertical: 16, alignItems: 'center' },
 });

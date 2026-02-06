@@ -2,9 +2,9 @@
  * Booking creation in Firestore.
  * Creates a booking with status 'pending', linked to user and provider.
  */
-import type {Booking, BookingStatus} from '../data/models/domain';
-import {isBookingStatus} from '../data/models/domain';
 import firestore from '@react-native-firebase/firestore';
+import type { Booking, BookingStatus } from '../data/models/domain';
+import { isBookingStatus } from '../data/models/domain';
 import Logger from './log-service';
 
 const COLLECTION = 'bookings';
@@ -28,7 +28,7 @@ export interface CreateBookingInput {
  * @throws Error on Firestore failure.
  */
 export async function createBooking(input: CreateBookingInput): Promise<string> {
-  const {userId, providerId, serviceId, startAt, endAt, notes, address} = input;
+  const { userId, providerId, serviceId, startAt, endAt, notes, address } = input;
   if (!userId?.trim() || !providerId?.trim()) {
     throw new Error('User and provider are required.');
   }
@@ -36,12 +36,12 @@ export async function createBooking(input: CreateBookingInput): Promise<string> 
   const data: Omit<Booking, 'id'> = {
     userId: userId.trim(),
     providerId: providerId.trim(),
-    serviceId: serviceId?.trim() || undefined,
+    serviceId: serviceId?.trim() || '',
     status: DEFAULT_STATUS,
     startAt: startAt || now,
     endAt: endAt || now,
-    notes: notes?.trim() || undefined,
-    address: address?.trim() || undefined,
+    notes: notes?.trim() || '',
+    address: address?.trim() || '',
     createdAt: now,
     updatedAt: now,
   };
@@ -56,10 +56,7 @@ export async function createBooking(input: CreateBookingInput): Promise<string> 
 }
 
 /** Map Firestore document to Booking. */
-function docToBooking(
-  id: string,
-  data: Record<string, unknown> | undefined,
-): Booking | null {
+function docToBooking(id: string, data: Record<string, unknown> | undefined): Booking | null {
   if (!data || typeof data.providerId !== 'string' || typeof data.userId !== 'string') return null;
   const d = data as Record<string, unknown>;
   const status = d.status as string;
@@ -82,9 +79,7 @@ function docToBooking(
 /**
  * Fetch all bookings for a provider. Order by createdAt desc.
  */
-export async function getBookingsByProviderId(
-  providerId: string,
-): Promise<Booking[]> {
+export async function getBookingsByProviderId(providerId: string): Promise<Booking[]> {
   if (!providerId?.trim()) return [];
   try {
     const snapshot = await firestore()

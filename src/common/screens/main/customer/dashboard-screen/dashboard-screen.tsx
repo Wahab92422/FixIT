@@ -1,86 +1,120 @@
-import {CustomHeader, RNText} from '../../../../components';
-import {useTheme} from '../../../../contexts/theme-context';
-import {LayoutDashboard, Sparkles} from 'lucide-react-native';
-import React from 'react';
-import {ScrollView, View} from 'react-native';
-import {styles} from './styles';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Calendar, LayoutDashboard } from 'lucide-react-native';
+import React, { useCallback } from 'react';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { connect } from 'react-redux';
+import { BookingCard, CustomHeader, RNText } from '../../../../components';
+import { ScreenEnum } from '../../../../constants';
+import { useTheme } from '../../../../contexts/theme-context';
+import type { Booking, User } from '../../../../data/models/domain';
+import { fetchCustomerRecentBookings } from '../../../../redux/slice/bookings/bookings-slice';
+import type { RootState } from '../../../../redux/store';
+import type { MainNavParamList } from '../../../../routes/param-list';
+import { styles } from './styles';
 
-const DashboardScreen = () => {
-  const {theme} = useTheme();
+interface StateProps {
+  currentUser?: User;
+  customerRecentBookings: Booking[];
+  bookingsLoading: boolean;
+}
+
+interface DispatchProps {
+  fetchCustomerRecentBookings: () => void;
+}
+
+type Props = StateProps & DispatchProps;
+
+const CustomerDashboardScreen = ({
+  currentUser,
+  customerRecentBookings,
+  bookingsLoading,
+  fetchCustomerRecentBookings: fetchCustomerRecentBookingsProp,
+}: Props) => {
+  const { theme } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<MainNavParamList>>();
+
+  const load = useCallback(() => {
+    fetchCustomerRecentBookingsProp();
+  }, [fetchCustomerRecentBookingsProp]);
+
+  React.useEffect(() => {
+    load();
+  }, [load]);
+
+  const showBookingsLoading = bookingsLoading && customerRecentBookings.length === 0;
 
   return (
-    <View style={[styles.container, {backgroundColor: theme.background}]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <CustomHeader title="Dashboard" drawer />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
+        {/* Welcome */}
         <View
           style={[
             styles.welcomeCard,
-            {
-              backgroundColor: theme.surface,
-              borderColor: theme.border,
-            },
+            { backgroundColor: theme.surface, borderColor: theme.border },
           ]}>
-          <View
-            style={[
-              styles.welcomeIconWrap,
-              {backgroundColor: theme.primary + '18'},
-            ]}>
-            <LayoutDashboard
-              size={32}
-              color={theme.primary}
-              strokeWidth={2}
-            />
+          <View style={[styles.welcomeIconWrap, { backgroundColor: theme.primary + '18' }]}>
+            <LayoutDashboard size={32} color={theme.primary} strokeWidth={2} />
           </View>
-          <RNText style={[styles.welcomeTitle, {color: theme.text}]}>
-            Welcome to FixIT
+          <RNText style={[styles.welcomeTitle, { color: theme.text }]}>
+            {currentUser?.name ? `Welcome, ${currentUser.name}` : 'Welcome to FixIT'}
           </RNText>
-          <RNText style={[styles.welcomeSubtitle, {color: theme.textTertiary}]}>
-            Your home base. New features and updates will show up here.
+          <RNText style={[styles.welcomeSubtitle, { color: theme.textTertiary }]}>
+            Your home base. Go to Services tab to browse and book providers.
           </RNText>
         </View>
 
-        <View style={styles.quickRow}>
+        {/* Recent bookings (last 5) */}
+        <RNText style={[styles.sectionTitle, { color: theme.text }]}>Recent bookings</RNText>
+        {showBookingsLoading ? (
+          <View style={styles.centered}>
+            <ActivityIndicator size="small" color={theme.primary} />
+          </View>
+        ) : customerRecentBookings.length === 0 ? (
           <View
             style={[
-              styles.quickCard,
-              styles.quickCardLeft,
-              {
-                backgroundColor: theme.surface,
-                borderColor: theme.border,
-              },
+              styles.emptyCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
             ]}>
-            <Sparkles size={22} color={theme.primary} strokeWidth={2} />
-            <RNText style={[styles.quickLabel, {color: theme.textSecondary}]}>
-              Coming soon
-            </RNText>
-            <RNText style={[styles.quickHint, {color: theme.textTertiary}]}>
-              New tools
+            <Calendar size={24} color={theme.textTertiary} strokeWidth={2} />
+            <RNText style={[styles.emptyText, { color: theme.textTertiary }]}>
+              No recent bookings
             </RNText>
           </View>
-          <View
-            style={[
-              styles.quickCard,
-              styles.quickCardRight,
-              {
-                backgroundColor: theme.surface,
-                borderColor: theme.border,
-              },
-            ]}>
-            <LayoutDashboard size={22} color={theme.primary} strokeWidth={2} />
-            <RNText style={[styles.quickLabel, {color: theme.textSecondary}]}>
-              Coming soon
-            </RNText>
-            <RNText style={[styles.quickHint, {color: theme.textTertiary}]}>
-              Activity
-            </RNText>
+        ) : (
+          <View style={styles.bookingList}>
+            {customerRecentBookings.map(b => (
+              <BookingCard
+                key={b.id}
+                booking={b}
+                onPress={() => navigation.navigate(ScreenEnum.AppointmentDetails, { booking: b })}
+              />
+            ))}
           </View>
-        </View>
+        )}
+
+        {bookingsLoading && customerRecentBookings.length > 0 && (
+          <View style={styles.inlineLoader}>
+            <ActivityIndicator size="small" color={theme.primary} />
+          </View>
+        )}
       </ScrollView>
     </View>
   );
 };
 
-export default DashboardScreen;
+const mapStateToProps = (state: RootState): StateProps => ({
+  currentUser: state.auth?.currentUser,
+  customerRecentBookings: state.bookings?.customerRecentBookings ?? [],
+  bookingsLoading: state.bookings?.loading === true && state.bookings?.loadingAction === 'customer',
+});
+
+const mapDispatchToProps: DispatchProps = {
+  fetchCustomerRecentBookings,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(CustomerDashboardScreen);

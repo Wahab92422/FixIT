@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { User } from '../data/models/domain';
+import type { Booking, User } from '../data/models/domain';
 
 //------------------------------
 export type AuthNavParamList = {
@@ -23,6 +23,7 @@ export type AuthNavigationProp<T extends keyof AuthNavParamList> = NativeStackNa
 
 export type BottomTabsNavParamList = {
   Dashoard: undefined;
+  Services: undefined;
   Profile: undefined;
 };
 
@@ -50,6 +51,10 @@ export type MainNavParamList = {
   ChangePassword: undefined;
   EditProfile: undefined;
   ProviderOnboarding: undefined;
+  ProviderSelection: { serviceId: string; serviceName?: string };
+  ProviderDetails: { providerId: string };
+  BookingRequest: { providerId: string; serviceId?: string };
+  AppointmentDetails: { booking: Booking };
 };
 
 //------------------------------------

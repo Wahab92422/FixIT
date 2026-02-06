@@ -1,16 +1,12 @@
+import { NavigationHelpers, ParamListBase, TabNavigationState } from '@react-navigation/native';
+import { Calendar, User, Wrench } from 'lucide-react-native';
+import React, { Fragment } from 'react';
+import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { connect } from 'react-redux';
+import { fonts, ScreenEnum } from '../../constants';
+import { useTheme } from '../../contexts/theme-context';
+import { RootState } from '../../redux/store';
 import RNText from '../rn-text';
-import {fonts, ScreenEnum} from '../../constants';
-import {useTheme} from '../../contexts/theme-context';
-import {
-  NavigationHelpers,
-  ParamListBase,
-  TabNavigationState,
-} from '@react-navigation/native';
-import {RootState} from '../../redux/store';
-import {Calendar, User} from 'lucide-react-native';
-import React, {Fragment} from 'react';
-import {Platform, StyleSheet, TouchableOpacity, View} from 'react-native';
-import {connect} from 'react-redux';
 
 interface BottomTabBarProps {
   state: TabNavigationState<ParamListBase>;
@@ -22,28 +18,24 @@ const mapStateToProps = (state: RootState) => {
   return {};
 };
 
-const BottomTabBar: React.FC<BottomTabBarProps> = ({
-  state,
-  descriptors,
-  navigation,
-}) => {
-  const {theme} = useTheme();
+const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
+  const { theme } = useTheme();
   const dynamicStyles = {
     innerView: {
       backgroundColor: theme.surface,
       borderTopColor: theme.border,
       shadowColor: theme.black,
     },
-    labelStyle: {color: theme.textSecondary},
+    labelStyle: { color: theme.textSecondary },
   };
 
   return (
     <>
-      <View style={[styles.bar, {backgroundColor: theme.background}]}>
+      <View style={[styles.bar, { backgroundColor: theme.background }]}>
         <View style={[styles.innerView, dynamicStyles.innerView]}>
           {state.routes.map((route, index) => {
             const descriptor = descriptors[route.key] || {};
-            const {options} = descriptor;
+            const { options } = descriptor;
 
             const label =
               options?.tabBarLabel !== undefined
@@ -74,6 +66,8 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({
                     <View>
                       {label === ScreenEnum.Dashoard ? (
                         <Calendar size={25} color={theme.primaryDark} strokeWidth={2.5} />
+                      ) : label === ScreenEnum.Services ? (
+                        <Wrench size={25} color={theme.primaryDark} strokeWidth={2.5} />
                       ) : (
                         <User size={25} color={theme.primaryDark} strokeWidth={2.5} />
                       )}
@@ -82,6 +76,8 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({
                     <View>
                       {label === ScreenEnum.Dashoard ? (
                         <Calendar size={25} color={theme.primary} strokeWidth={2} />
+                      ) : label === ScreenEnum.Services ? (
+                        <Wrench size={25} color={theme.primary} strokeWidth={2} />
                       ) : (
                         <User size={25} color={theme.primary} strokeWidth={2} />
                       )}
@@ -123,7 +119,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginBottom: Platform.OS === 'ios' ? 0 : 0,
     borderTopWidth: StyleSheet.hairlineWidth,
-    shadowOffset: {width: 0, height: -1},
+    shadowOffset: { width: 0, height: -1 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 6,

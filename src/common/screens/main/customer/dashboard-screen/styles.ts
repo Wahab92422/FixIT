@@ -1,5 +1,5 @@
-import {fonts} from '../../../../constants';
-import {Platform, StyleSheet} from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import { fonts } from '../../../../constants';
 
 export const styles = StyleSheet.create({
   container: {
@@ -21,11 +21,11 @@ export const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: {width: 0, height: 2},
+        shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.06,
         shadowRadius: 12,
       },
-      android: {elevation: 3},
+      android: { elevation: 3 },
     }),
   },
   welcomeIconWrap: {
@@ -65,11 +65,11 @@ export const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: {width: 0, height: 1},
+        shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.04,
         shadowRadius: 8,
       },
-      android: {elevation: 2},
+      android: { elevation: 2 },
     }),
   },
   quickLabel: {
@@ -82,4 +82,26 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.MONASANS_MEDIUM,
     marginTop: 2,
   },
+  sectionTitle: {
+    fontSize: 16,
+    fontFamily: fonts.MONASANS_SEMIBOLD,
+    marginBottom: 12,
+  },
+  centered: { paddingVertical: 24, alignItems: 'center' },
+  emptyCard: {
+    padding: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  emptyText: { marginTop: 8, fontSize: 14, fontFamily: fonts.MONASANS_MEDIUM },
+  serviceList: { gap: 8 },
+  serviceRow: {
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  serviceName: { fontSize: 15, fontFamily: fonts.MONASANS_MEDIUM },
+  bookingList: { gap: 8 },
+  inlineLoader: { paddingVertical: 16, alignItems: 'center' },
 });
