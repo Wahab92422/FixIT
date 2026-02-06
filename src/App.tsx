@@ -13,7 +13,7 @@ import ProviderApp from './providerApp/App';
 initializeFirebase();
 
 const App = () => {
-  const isProvider = config?.APP_VARIANT === 'provider';
+  const isProvider = config?.APP_VARIANT == 'provider';
   const RootApp = isProvider ? ProviderApp : CustomerApp;
   const FallbackApp = isProvider ? CustomerApp : ProviderApp;
   const Component = RootApp ?? FallbackApp;

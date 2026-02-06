@@ -48,11 +48,7 @@ export type {
   CreateProviderProfileInput,
   UpdateProviderProfileInput,
 } from './provider-firestore-service';
-export {
-  getActiveServices,
-  getActiveServicesList,
-  seedServicesOnStartup,
-} from './service-firestore-service';
+export { getActiveServices, getActiveServicesList } from './service-firestore-service';
 export { default as SessionService } from './session-service';
 /** Alias for SessionService (preferences/session storage). */
 export { default as PrefManager } from './session-service';

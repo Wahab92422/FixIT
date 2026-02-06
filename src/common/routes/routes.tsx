@@ -11,7 +11,7 @@ import { useTheme } from '../contexts/theme-context';
 import { User } from '../data/models/domain';
 import { isReadyRef, navigationRef, routeNameRef } from '../navigation-helper';
 import { RootState } from '../redux/store';
-import { HelperService, seedServicesOnStartup } from '../services';
+import { HelperService } from '../services';
 import AuthNav from './auth/auth.routes';
 import DrawerNavRoutes from './main/drawer-nav.routes';
 import { getRoutesStyles } from './style';
@@ -31,10 +31,6 @@ const mapStateToProps = (state: RootState) => {
 const Routes: React.FC<IProps> = ({ currentUser, toastMessage }) => {
   const { theme } = useTheme();
   const styles = getRoutesStyles(theme);
-
-  useEffect(() => {
-    seedServicesOnStartup();
-  }, []);
 
   useEffect(() => {
     const unsubscribe = NetInfo?.addEventListener(state => {

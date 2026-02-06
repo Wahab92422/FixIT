@@ -3,12 +3,19 @@
  * Used for provider registration and profile service selection.
  */
 import firestore from '@react-native-firebase/firestore';
-import { PROVIDER_SERVICES_LIST } from '../constants/constant-data';
 import type { Service } from '../data/models/domain';
 import Logger from './log-service';
 
 const COLLECTION = 'services';
 const LOG_TAG = 'service-firestore-service';
+
+function generateUuid(): string {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
 
 /** Firestore document shape for a service. */
 interface ServiceDoc {
@@ -86,37 +93,5 @@ export async function getActiveServicesList(): Promise<Service[]> {
   } catch (e) {
     Logger.log(LOG_TAG, e);
     return [];
-  }
-}
-
-/**
- * Seed the services collection from PROVIDER_SERVICES_LIST if the collection is empty.
- * Safe to call on every startup; only writes when no documents exist.
- */
-export async function seedServicesOnStartup(): Promise<void> {
-  try {
-    const snapshot = await firestore().collection(COLLECTION).limit(1).get();
-    if (!snapshot.empty) {
-      return;
-    }
-    const now = new Date().toISOString();
-    const batch = firestore().batch();
-    PROVIDER_SERVICES_LIST.forEach((item, index) => {
-      const docId = String(item.value).trim();
-      if (!docId) return;
-      const ref = firestore().collection(COLLECTION).doc(docId);
-      batch.set(ref, {
-        name: item.label,
-        displayOrder: index,
-        isActive: true,
-        createdAt: now,
-        updatedAt: now,
-      });
-    });
-    await batch.commit();
-    Logger.log(LOG_TAG, `Seeded ${PROVIDER_SERVICES_LIST.length} services.`);
-  } catch (e) {
-    console.log(e, '...error...');
-    Logger.log(LOG_TAG, 'seedServicesOnStartup failed');
   }
 }
