@@ -2,31 +2,31 @@
   "migIndex": 1,
   "data": [
     {
-      "path": "src/utils/fonts/MonaSans-Bold.ttf",
-      "sha1": "c3b9802dcf48ac9ab8ce2bbf018797f90a6a04c0"
-    },
-    {
-      "path": "src/utils/fonts/MonaSans-ExtraBold.ttf",
-      "sha1": "9889945de5431204797518e2b47f3f9943e05ebb"
-    },
-    {
-      "path": "src/utils/fonts/MonaSans-Italic.ttf",
-      "sha1": "5d402013548b1f43fee563491c369e2972a5e734"
-    },
-    {
-      "path": "src/utils/fonts/MonaSans-Light.ttf",
-      "sha1": "3bee5ba8f953424e6fa113960b904873b31f4de3"
-    },
-    {
-      "path": "src/utils/fonts/MonaSans-Medium.ttf",
-      "sha1": "ccd209ca1e4237925f3e4a6b0cf37391958add54"
-    },
-    {
-      "path": "src/utils/fonts/MonaSans-Regular.ttf",
+      "path": "src/common/utils/fonts/MonaSans-Regular.ttf",
       "sha1": "5f4faf0a2f9a7deb46f46bf3381f8ff13f743b6c"
     },
     {
-      "path": "src/utils/fonts/MonaSans-SemiBold.ttf",
+      "path": "src/common/utils/fonts/MonaSans-Medium.ttf",
+      "sha1": "ccd209ca1e4237925f3e4a6b0cf37391958add54"
+    },
+    {
+      "path": "src/common/utils/fonts/MonaSans-ExtraBold.ttf",
+      "sha1": "9889945de5431204797518e2b47f3f9943e05ebb"
+    },
+    {
+      "path": "src/common/utils/fonts/MonaSans-Italic.ttf",
+      "sha1": "5d402013548b1f43fee563491c369e2972a5e734"
+    },
+    {
+      "path": "src/common/utils/fonts/MonaSans-Bold.ttf",
+      "sha1": "c3b9802dcf48ac9ab8ce2bbf018797f90a6a04c0"
+    },
+    {
+      "path": "src/common/utils/fonts/MonaSans-Light.ttf",
+      "sha1": "3bee5ba8f953424e6fa113960b904873b31f4de3"
+    },
+    {
+      "path": "src/common/utils/fonts/MonaSans-SemiBold.ttf",
       "sha1": "95a5be61d20315481ea8fa4429a30a8bbc48b1eb"
     }
   ]

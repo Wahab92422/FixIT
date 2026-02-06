@@ -1,16 +1,31 @@
 /**
- * Appointment Details: customer view of a single booking (status, date, address, notes).
+ * Order Details: customer view of a single booking (status, date, address, notes).
  */
 import type { RouteProp } from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
 import { Calendar, Clock, FileText, MapPin } from 'lucide-react-native';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { CustomHeader, RNText } from '../../../../components';
+import { connect } from 'react-redux';
+import { ConfirmationModal, CustomHeader, PrimaryButton, RNText } from '../../../../components';
 import { fonts } from '../../../../constants';
 import { useTheme } from '../../../../contexts/theme-context';
 import type { BookingStatus } from '../../../../data/models/domain';
+import { updateBookingStatus } from '../../../../redux/slice/bookings/bookings-slice';
+import { setToastMessage } from '../../../../redux/slice/common/toast-message-slice';
+import type { RootState } from '../../../../redux/store';
 import type { MainNavParamList } from '../../../../routes/param-list';
+
+interface StateProps {
+  updating: boolean;
+}
+
+interface DispatchProps {
+  updateBookingStatus: (arg: { bookingId: string; newStatus: BookingStatus }) => void;
+  setToastMessage: (msg: string) => void;
+}
+
+type Props = StateProps & DispatchProps;
 
 function formatStatus(status: BookingStatus): string {
   return status.replace(/_/g, ' ');
@@ -47,18 +62,41 @@ function getStatusPillColors(
   }
 }
 
-const AppointmentDetailsScreen = () => {
+const OrderDetailsScreen = ({
+  updating,
+  updateBookingStatus: updateStatus,
+  setToastMessage: setToast,
+}: Props) => {
   const { theme } = useTheme();
-  const route = useRoute<RouteProp<MainNavParamList, 'AppointmentDetails'>>();
+  const route = useRoute<RouteProp<MainNavParamList, 'OrderDetails'>>();
   const { booking } = route.params;
+  const [showCancelModal, setShowCancelModal] = useState(false);
+
+  const canCancel = booking && (booking.status === 'pending' || booking.status === 'confirmed');
+
+  const handleCancelOrder = useCallback(() => {
+    if (!booking) return;
+    setShowCancelModal(true);
+  }, [booking]);
+
+  const handleConfirmCancel = useCallback(() => {
+    if (!booking) return;
+    updateStatus({ bookingId: booking.id, newStatus: 'cancelled' });
+    setShowCancelModal(false);
+    setToast('Order cancelled successfully');
+  }, [booking, updateStatus, setToast]);
+
+  const handleCloseModal = useCallback(() => {
+    setShowCancelModal(false);
+  }, []);
 
   if (!booking) {
     return (
       <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <CustomHeader title="Appointment" isGoBack />
+        <CustomHeader title="Order" isGoBack />
         <View style={[styles.centered, { backgroundColor: theme.background }]}>
           <RNText style={[styles.emptyText, { color: theme.textTertiary }]}>
-            Appointment not found
+            Order not found
           </RNText>
         </View>
       </View>
@@ -71,7 +109,7 @@ const AppointmentDetailsScreen = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <CustomHeader title="Appointment details" isGoBack />
+      <CustomHeader title="Order details" isGoBack />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -122,8 +160,33 @@ const AppointmentDetailsScreen = () => {
               </View>
             </View>
           )}
+
+          {/* Cancel Order Button */}
+          {canCancel && (
+            <View style={styles.actionContainer}>
+              <PrimaryButton
+                title="Cancel Order"
+                onPress={handleCancelOrder}
+                disabled={updating}
+                loading={updating}
+                style={[styles.cancelButton, { backgroundColor: theme.textTertiary }]}
+              />
+            </View>
+          )}
         </View>
       </ScrollView>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        visible={showCancelModal}
+        title="Cancel Order"
+        message="Are you sure you want to cancel this order? This action cannot be undone."
+        confirmText="Confirm"
+        cancelText="Close"
+        onConfirm={handleConfirmCancel}
+        onCancel={handleCloseModal}
+        loading={updating}
+      />
     </View>
   );
 };
@@ -194,6 +257,21 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   emptyText: { fontSize: 15, fontFamily: fonts.MONASANS_MEDIUM },
+  actionContainer: {
+    marginTop: 20,
+  },
+  cancelButton: {
+    marginTop: 0,
+  },
 });
 
-export default AppointmentDetailsScreen;
+const mapStateToProps = (state: RootState): StateProps => ({
+  updating: state.bookings?.loading === true && state.bookings?.loadingAction === 'status',
+});
+
+const mapDispatchToProps: DispatchProps = {
+  updateBookingStatus,
+  setToastMessage,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(OrderDetailsScreen);

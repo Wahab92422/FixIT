@@ -39,6 +39,10 @@ const initialState: BookingState = {
   loadingAction: null,
 };
 
+// Store unsubscribe functions for cleanup
+let customerBookingsUnsubscribe: (() => void) | null = null;
+let providerBookingsUnsubscribe: (() => void) | null = null;
+
 /** Fetch last 5 bookings for the logged-in customer. */
 export const fetchCustomerRecentBookings = createAsyncThunk<
   Booking[],
@@ -138,11 +142,117 @@ export const updateBookingStatus = createAsyncThunk<
   },
 );
 
+/** Start real-time listener for customer bookings */
+export const startCustomerBookingsListener = createAsyncThunk<
+  void,
+  void,
+  { state: { auth: AuthState }; dispatch: any }
+>('bookings/startCustomerListener', async (_, { getState, dispatch, rejectWithValue }) => {
+  const userId = getState().auth?.currentUser?.id;
+  if (!userId?.trim()) return;
+
+  // Cleanup existing listener
+  if (customerBookingsUnsubscribe) {
+    customerBookingsUnsubscribe();
+  }
+
+  try {
+    customerBookingsUnsubscribe = firestore()
+      .collection(BOOKINGS_COLLECTION)
+      .where('userId', '==', userId.trim())
+      .orderBy('createdAt', 'desc')
+      .limit(5)
+      .onSnapshot(
+        snapshot => {
+          const list: Booking[] = [];
+          snapshot.forEach(doc => {
+            const b = docToBooking(doc.id, doc.data());
+            if (b) list.push(b);
+          });
+          dispatch(bookingsSlice.actions.setCustomerBookings(list));
+        },
+        error => {
+          const msg = error instanceof Error ? error.message : 'Failed to sync bookings';
+          dispatch(setToastMessage(msg));
+        },
+      );
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Failed to start listener';
+    dispatch(setToastMessage(msg));
+    return rejectWithValue(msg);
+  }
+});
+
+/** Start real-time listener for provider bookings */
+export const startProviderBookingsListener = createAsyncThunk<
+  void,
+  void,
+  { state: { auth: AuthState }; dispatch: any }
+>('bookings/startProviderListener', async (_, { getState, dispatch, rejectWithValue }) => {
+  const providerId = getState().auth?.currentUser?.id;
+  if (!providerId?.trim()) return;
+
+  // Cleanup existing listener
+  if (providerBookingsUnsubscribe) {
+    providerBookingsUnsubscribe();
+  }
+
+  try {
+    providerBookingsUnsubscribe = firestore()
+      .collection(BOOKINGS_COLLECTION)
+      .where('providerId', '==', providerId.trim())
+      .onSnapshot(
+        snapshot => {
+          const list: Booking[] = [];
+          snapshot.forEach(doc => {
+            const b = docToBooking(doc.id, doc.data());
+            if (b) list.push(b);
+          });
+          list.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+          dispatch(bookingsSlice.actions.setProviderBookings(list));
+        },
+        error => {
+          const msg = error instanceof Error ? error.message : 'Failed to sync bookings';
+          dispatch(setToastMessage(msg));
+        },
+      );
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Failed to start listener';
+    dispatch(setToastMessage(msg));
+    return rejectWithValue(msg);
+  }
+});
+
+/** Stop all booking listeners */
+export const stopBookingListeners = createAsyncThunk<void, void>(
+  'bookings/stopListeners',
+  async () => {
+    if (customerBookingsUnsubscribe) {
+      customerBookingsUnsubscribe();
+      customerBookingsUnsubscribe = null;
+    }
+    if (providerBookingsUnsubscribe) {
+      providerBookingsUnsubscribe();
+      providerBookingsUnsubscribe = null;
+    }
+  },
+);
+
 const bookingsSlice = createSlice({
   name: 'bookings',
   initialState,
   reducers: {
     clearBookingStates: () => initialState,
+    setCustomerBookings: (state, action) => {
+      state.customerRecentBookings = action.payload;
+      state.loading = false;
+      state.loadingAction = null;
+    },
+    setProviderBookings: (state, action) => {
+      state.providerBookings = action.payload;
+      state.loading = false;
+      state.loadingAction = null;
+    },
   },
   extraReducers: builder => {
     builder
@@ -192,5 +302,5 @@ const bookingsSlice = createSlice({
   },
 });
 
-export const { clearBookingStates } = bookingsSlice.actions;
+export const { clearBookingStates, setCustomerBookings, setProviderBookings } = bookingsSlice.actions;
 export default bookingsSlice.reducer;

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import env from 'react-native-config';
 
 export type AppVariant = 'provider' | 'customer';
@@ -13,7 +14,7 @@ const config = {
   ADMOB_BANNER_ID: env.ADMOB_BANNER_ID ?? '',
   ADMOB_INTERSTITIAL_ID: env.ADMOB_INTERSTITIAL_ID ?? '',
   /** Which app variant to run: 'provider' | 'customer'. Set via .env (e.g. APP_VARIANT=provider). */
-  APP_VARIANT: (env.APP_VARIANT ?? 'customer') as AppVariant,
+  APP_VARIANT: (env.APP_VARIANT ?? Platform.OS == 'ios' ? 'provider' : 'customer') as AppVariant,
 };
 
 export default config;

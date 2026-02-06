@@ -104,6 +104,46 @@ export const styles = StyleSheet.create({
   earningsLabel: { flex: 1, fontSize: 14, fontFamily: fonts.MONASANS_MEDIUM },
   earningsValue: { fontSize: 18, fontFamily: fonts.MONASANS_BOLD },
   sectionTitle: { fontSize: 16, fontFamily: fonts.MONASANS_SEMIBOLD, marginBottom: 12 },
+  statsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 20,
+  },
+  statCard: {
+    width: '47%',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.04,
+        shadowRadius: 8,
+      },
+      android: { elevation: 2 },
+    }),
+  },
+  statIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  statValue: {
+    fontSize: 24,
+    fontFamily: fonts.MONASANS_BOLD,
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 12,
+    fontFamily: fonts.MONASANS_MEDIUM,
+    textAlign: 'center',
+  },
   centered: { paddingVertical: 24, alignItems: 'center' },
   emptyCard: {
     padding: 24,

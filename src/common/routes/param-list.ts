@@ -24,6 +24,7 @@ export type AuthNavigationProp<T extends keyof AuthNavParamList> = NativeStackNa
 export type BottomTabsNavParamList = {
   Dashoard: undefined;
   Services: undefined;
+  Bookings: undefined;
   Profile: undefined;
 };
 
@@ -54,7 +55,10 @@ export type MainNavParamList = {
   ProviderSelection: { serviceId: string; serviceName?: string };
   ProviderDetails: { providerId: string };
   BookingRequest: { providerId: string; serviceId?: string };
-  AppointmentDetails: { booking: Booking };
+  OrderDetails: { booking: Booking };
+  ProviderBookingRequests: undefined;
+  BookingHistory: undefined;
+  BookingDetails: { bookingId: string };
 };
 
 //------------------------------------

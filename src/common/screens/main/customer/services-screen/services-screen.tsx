@@ -5,15 +5,16 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Wrench } from 'lucide-react-native';
 import React, { useCallback, useEffect } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { connect } from 'react-redux';
-import { CustomHeader, RNText } from '../../../../components';
+import { CustomHeader, Placeholder, RNText } from '../../../../components';
 import { fonts, ScreenEnum } from '../../../../constants';
 import { useTheme } from '../../../../contexts/theme-context';
 import type { Service } from '../../../../data/models/domain';
 import {
-  fetchProviderCounts,
-  fetchServices,
+  startProviderCountsListeners,
+  startServicesListener,
+  stopServicesListeners,
 } from '../../../../redux/slice/services/services-slice';
 import type { RootState } from '../../../../redux/store';
 import type { MainNavParamList } from '../../../../routes/param-list';
@@ -26,8 +27,8 @@ interface StateProps {
 }
 
 interface DispatchProps {
-  fetchServices: () => void;
-  fetchProviderCounts: () => void;
+  startServicesListener: () => void;
+  stopServicesListeners: () => void;
 }
 
 type Props = StateProps & DispatchProps;
@@ -66,19 +67,18 @@ const ServicesScreen = ({
   servicesLoading,
   providerCountsByServiceId,
   providerCountsLoading,
-  fetchServices: fetchServicesProp,
-  fetchProviderCounts: fetchCountsProp,
+  startServicesListener: startListener,
+  stopServicesListeners: stopListeners,
 }: Props) => {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<MainNavParamList>>();
 
   useEffect(() => {
-    fetchServicesProp();
-  }, [fetchServicesProp]);
-
-  useEffect(() => {
-    if (services.length > 0 && !servicesLoading) fetchCountsProp();
-  }, [services.length, servicesLoading, fetchCountsProp]);
+    startListener();
+    return () => {
+      stopListeners();
+    };
+  }, [startListener, stopListeners]);
 
   const onServicePress = useCallback(
     (service: Service) => {
@@ -96,9 +96,7 @@ const ServicesScreen = ({
     return (
       <View style={[localStyles.container, { backgroundColor: theme.background }]}>
         <CustomHeader title="Services" drawer />
-        <View style={localStyles.centered}>
-          <ActivityIndicator size="small" color={theme.primary} />
-        </View>
+        <Placeholder loading variant="services" inline count={10} />
       </View>
     );
   }
@@ -124,12 +122,7 @@ const ServicesScreen = ({
   return (
     <View style={[localStyles.container, { backgroundColor: theme.background }]}>
       <CustomHeader title="Services" drawer />
-      {loading && (
-        <View style={localStyles.inlineLoader}>
-          <ActivityIndicator size="small" color={theme.primary} />
-        </View>
-      )}
-      <FlatList
+      {loading ? <Placeholder loading variant="services" inline count={10} />:<FlatList
         data={services}
         keyExtractor={s => s.id}
         contentContainerStyle={localStyles.listContent}
@@ -141,7 +134,8 @@ const ServicesScreen = ({
             theme={theme}
           />
         )}
-      />
+      />}
+      
     </View>
   );
 };
@@ -154,8 +148,8 @@ const mapStateToProps = (state: RootState): StateProps => ({
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchServices,
-  fetchProviderCounts,
+  startServicesListener,
+  stopServicesListeners,
 };
 
 const localStyles = StyleSheet.create({
@@ -180,7 +174,6 @@ const localStyles = StyleSheet.create({
   body: { flex: 1 },
   name: { fontSize: 17, fontFamily: fonts.MONASANS_SEMIBOLD },
   count: { fontSize: 14, fontFamily: fonts.MONASANS_MEDIUM, marginTop: 4 },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyCard: {
     flex: 1,
     margin: 20,
@@ -190,7 +183,6 @@ const localStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyText: { marginTop: 12, fontSize: 15, fontFamily: fonts.MONASANS_MEDIUM },
-  inlineLoader: { paddingVertical: 8, alignItems: 'center' },
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(ServicesScreen);

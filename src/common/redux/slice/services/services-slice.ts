@@ -15,6 +15,10 @@ const initialState: ServicesState = {
   serviceOptionsLoading: false,
 };
 
+// Store unsubscribe functions for cleanup
+let servicesUnsubscribe: (() => void) | null = null;
+let providerCountsUnsubscribes: Record<string, (() => void)> = {};
+
 function docToService(id: string, data: Record<string, unknown> | undefined): Service | null {
   if (!data || typeof data.name !== 'string') return null;
   const d = data as Record<string, unknown>;
@@ -105,6 +109,76 @@ export const fetchServiceOptions = createAsyncThunk<
   }
 });
 
+/** Start real-time listener for services */
+export const startServicesListener = createAsyncThunk<
+  void,
+  void,
+  { dispatch: any }
+>('services/startListener', async (_, { dispatch }) => {
+  // Cleanup existing listener
+  if (servicesUnsubscribe) {
+    servicesUnsubscribe();
+  }
+
+  servicesUnsubscribe = firestore()
+    .collection(FirestoreCollection.Services)
+    .where('isActive', '==', true)
+    .orderBy('displayOrder', 'asc')
+    .onSnapshot(
+      snapshot => {
+        const list: Service[] = [];
+        snapshot.forEach(doc => {
+          const s = docToService(doc.id, doc.data());
+          if (s) list.push(s);
+        });
+        list.sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
+        dispatch(servicesSlice.actions.setServices(list));
+        // Auto-update provider counts when services change
+        if (list.length > 0) {
+          const serviceIds = list.map(s => s.id);
+          // Cleanup existing provider count listeners
+          Object.values(providerCountsUnsubscribes).forEach(unsub => unsub());
+          providerCountsUnsubscribes = {};
+
+          const coll = firestore().collection(FirestoreCollection.Providers);
+          const counts: Record<string, number> = {};
+
+          serviceIds.forEach(serviceId => {
+            providerCountsUnsubscribes[serviceId] = coll
+              .where('services', 'array-contains', serviceId)
+              .onSnapshot(
+                snapshot => {
+                  counts[serviceId] = snapshot.size;
+                  dispatch(servicesSlice.actions.setProviderCounts({ ...counts }));
+                },
+                error => {
+                  console.log('Provider counts listener error:', error);
+                },
+              );
+          });
+        }
+      },
+      error => {
+        console.log('Services listener error:', error);
+        dispatch(setToastMessage('Failed to sync services'));
+      },
+    );
+});
+
+
+/** Stop all services listeners */
+export const stopServicesListeners = createAsyncThunk<void, void>(
+  'services/stopListeners',
+  async () => {
+    if (servicesUnsubscribe) {
+      servicesUnsubscribe();
+      servicesUnsubscribe = null;
+    }
+    Object.values(providerCountsUnsubscribes).forEach(unsub => unsub());
+    providerCountsUnsubscribes = {};
+  },
+);
+
 const servicesSlice = createSlice({
   name: 'services',
   initialState,
@@ -116,6 +190,14 @@ const servicesSlice = createSlice({
       state.providerCountsLoading = false;
       state.serviceOptions = [];
       state.serviceOptionsLoading = false;
+    },
+    setServices: (state, action) => {
+      state.services = action.payload;
+      state.loading = false;
+    },
+    setProviderCounts: (state, action) => {
+      state.providerCountsByServiceId = { ...state.providerCountsByServiceId, ...action.payload };
+      state.providerCountsLoading = false;
     },
   },
   extraReducers: builder => {
@@ -154,5 +236,5 @@ const servicesSlice = createSlice({
 });
 
 const servicesReducer = servicesSlice.reducer;
-export const { clearAllServiceStates } = servicesSlice.actions;
+export const { clearAllServiceStates, setServices, setProviderCounts } = servicesSlice.actions;
 export default servicesReducer;

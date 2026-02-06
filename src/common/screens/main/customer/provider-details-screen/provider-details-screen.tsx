@@ -11,7 +11,10 @@ import { connect } from 'react-redux';
 import { CustomHeader, PrimaryButton, RNText } from '../../../../components';
 import { fonts, ScreenEnum } from '../../../../constants';
 import { useTheme } from '../../../../contexts/theme-context';
-import { fetchProviderDetails } from '../../../../redux/slice/provider-details/provider-details-slice';
+import {
+  startProviderDetailsListener,
+  stopProviderDetailsListener,
+} from '../../../../redux/slice/provider-details/provider-details-slice';
 import type { RootState } from '../../../../redux/store';
 import type { MainNavParamList } from '../../../../routes/param-list';
 
@@ -22,7 +25,8 @@ interface StateProps {
 }
 
 interface DispatchProps {
-  fetchProviderDetails: (id: string) => void;
+  startProviderDetailsListener: (id: string) => void;
+  stopProviderDetailsListener: () => void;
 }
 
 type Props = StateProps & DispatchProps;
@@ -41,7 +45,8 @@ const ProviderDetailsScreen = ({
   selectedProvider: provider,
   loading,
   services,
-  fetchProviderDetails: fetchProvider,
+  startProviderDetailsListener: startListener,
+  stopProviderDetailsListener: stopListener,
 }: Props) => {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<MainNavParamList>>();
@@ -49,8 +54,13 @@ const ProviderDetailsScreen = ({
   const { providerId } = route.params;
 
   useEffect(() => {
-    if (providerId?.trim()) fetchProvider(providerId.trim());
-  }, [providerId, fetchProvider]);
+    if (providerId?.trim()) {
+      startListener(providerId.trim());
+    }
+    return () => {
+      stopListener();
+    };
+  }, [providerId, startListener, stopListener]);
 
   const onBookProvider = useCallback(() => {
     navigation.navigate(ScreenEnum.BookingRequest, { providerId, serviceId: undefined });
@@ -164,7 +174,10 @@ const mapStateToProps = (state: RootState): StateProps => ({
   services: state.services?.services ?? [],
 });
 
-const mapDispatchToProps: DispatchProps = { fetchProviderDetails };
+const mapDispatchToProps: DispatchProps = {
+  startProviderDetailsListener,
+  stopProviderDetailsListener,
+};
 
 const localStyles = StyleSheet.create({
   container: { flex: 1 },

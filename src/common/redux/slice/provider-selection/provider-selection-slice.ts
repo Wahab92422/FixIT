@@ -92,6 +92,60 @@ const initialState: ProviderSelectionState = {
   lastRating: null,
 };
 
+// Store unsubscribe function for cleanup
+let providerSelectionUnsubscribe: (() => void) | null = null;
+
+/** Start real-time listener for providers by service */
+export const startProviderSelectionListener = createAsyncThunk<
+  void,
+  { serviceId: string; serviceName: string },
+  { dispatch: any }
+>('providerSelection/startListener', async ({ serviceId, serviceName }, { dispatch }) => {
+  const sid = serviceId?.trim() ?? '';
+  if (!sid) return;
+
+  // Cleanup existing listener
+  if (providerSelectionUnsubscribe) {
+    providerSelectionUnsubscribe();
+  }
+
+  try {
+    providerSelectionUnsubscribe = firestore()
+      .collection(COLLECTION)
+      .where('services', 'array-contains', sid)
+      .orderBy('rating', 'desc')
+      .limit(50) // Limit to 50 for real-time updates
+      .onSnapshot(
+        snapshot => {
+          const list: Provider[] = [];
+          snapshot.forEach(doc => {
+            const p = docToProvider(doc.id, doc.data());
+            if (p) list.push(p);
+          });
+          dispatch(slice.actions.setProviders(list));
+          dispatch(slice.actions.setProviderSelectionService({ serviceId: sid, serviceName }));
+        },
+        error => {
+          console.log('Provider selection listener error:', error);
+          dispatch(slice.actions.setLoading(false));
+        },
+      );
+  } catch (e) {
+    console.log('Failed to start provider selection listener:', e);
+  }
+});
+
+/** Stop provider selection listener */
+export const stopProviderSelectionListener = createAsyncThunk<void, void>(
+  'providerSelection/stopListener',
+  async () => {
+    if (providerSelectionUnsubscribe) {
+      providerSelectionUnsubscribe();
+      providerSelectionUnsubscribe = null;
+    }
+  },
+);
+
 const slice = createSlice({
   name: 'providerSelection',
   initialState,
@@ -102,10 +156,16 @@ const slice = createSlice({
     ) => {
       state.serviceId = action.payload.serviceId;
       state.serviceName = action.payload.serviceName;
-      state.list = [];
-      state.loading = true;
-      state.hasMore = true;
+      state.hasMore = false; // Real-time listener loads all, no pagination
       state.lastRating = null;
+    },
+    setProviders: (state, action: PayloadAction<Provider[]>) => {
+      state.list = action.payload;
+      state.loading = false;
+      state.loadingMore = false;
+    },
+    setLoading: (state, action: PayloadAction<boolean>) => {
+      state.loading = action.payload;
     },
     resetProviderSelection: () => initialState,
   },
@@ -139,5 +199,10 @@ const slice = createSlice({
   },
 });
 
-export const { setProviderSelectionService, resetProviderSelection } = slice.actions;
+export const {
+  setProviderSelectionService,
+  setProviders,
+  setLoading,
+  resetProviderSelection,
+} = slice.actions;
 export default slice.reducer;

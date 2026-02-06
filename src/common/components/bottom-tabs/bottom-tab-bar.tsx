@@ -1,5 +1,5 @@
 import { NavigationHelpers, ParamListBase, TabNavigationState } from '@react-navigation/native';
-import { Calendar, User, Wrench } from 'lucide-react-native';
+import { Calendar, ClipboardList, User, Wrench } from 'lucide-react-native';
 import React, { Fragment } from 'react';
 import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { connect } from 'react-redux';
@@ -68,6 +68,8 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                         <Calendar size={25} color={theme.primaryDark} strokeWidth={2.5} />
                       ) : label === ScreenEnum.Services ? (
                         <Wrench size={25} color={theme.primaryDark} strokeWidth={2.5} />
+                      ) : label === ScreenEnum.Bookings ? (
+                        <ClipboardList size={25} color={theme.primaryDark} strokeWidth={2.5} />
                       ) : (
                         <User size={25} color={theme.primaryDark} strokeWidth={2.5} />
                       )}
@@ -78,6 +80,8 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                         <Calendar size={25} color={theme.primary} strokeWidth={2} />
                       ) : label === ScreenEnum.Services ? (
                         <Wrench size={25} color={theme.primary} strokeWidth={2} />
+                      ) : label === ScreenEnum.Bookings ? (
+                        <ClipboardList size={25} color={theme.primary} strokeWidth={2} />
                       ) : (
                         <User size={25} color={theme.primary} strokeWidth={2} />
                       )}

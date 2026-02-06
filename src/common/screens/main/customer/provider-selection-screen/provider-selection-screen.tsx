@@ -10,8 +10,9 @@ import { fonts, ScreenEnum } from '../../../../constants';
 import { useTheme } from '../../../../contexts/theme-context';
 import type { Provider } from '../../../../data/models/domain';
 import {
-  fetchProviderSelectionPage,
   setProviderSelectionService,
+  startProviderSelectionListener,
+  stopProviderSelectionListener,
 } from '../../../../redux/slice/provider-selection/provider-selection-slice';
 import type { RootState } from '../../../../redux/store';
 import type { MainNavParamList } from '../../../../routes/param-list';
@@ -26,11 +27,8 @@ interface StateProps {
 
 interface DispatchProps {
   setProviderSelectionService: (p: { serviceId: string; serviceName: string }) => void;
-  fetchProviderSelectionPage: (p: {
-    serviceId: string;
-    serviceName: string;
-    append?: boolean;
-  }) => void;
+  startProviderSelectionListener: (p: { serviceId: string; serviceName: string }) => void;
+  stopProviderSelectionListener: () => void;
 }
 
 type Props = StateProps & DispatchProps;
@@ -42,7 +40,8 @@ const ProviderSelectionScreen = ({
   hasMore,
   serviceName,
   setProviderSelectionService: setService,
-  fetchProviderSelectionPage: fetchPage,
+  startProviderSelectionListener: startListener,
+  stopProviderSelectionListener: stopListener,
 }: Props) => {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<MainNavParamList>>();
@@ -52,18 +51,17 @@ const ProviderSelectionScreen = ({
   useEffect(() => {
     const id = serviceId ?? '';
     const name = paramServiceName ?? '';
-    setService({ serviceId: id, serviceName: name });
-    fetchPage({ serviceId: id, serviceName: name, append: false });
-  }, [serviceId, paramServiceName, setService, fetchPage]);
+    if (id) {
+      startListener({ serviceId: id, serviceName: name });
+    }
+    return () => {
+      stopListener();
+    };
+  }, [serviceId, paramServiceName, startListener, stopListener]);
 
   const onLoadMore = useCallback(() => {
-    if (loadingMore || !hasMore) return;
-    fetchPage({
-      serviceId: serviceId ?? '',
-      serviceName: paramServiceName ?? '',
-      append: true,
-    });
-  }, [loadingMore, hasMore, serviceId, paramServiceName, fetchPage]);
+    // Real-time listener loads all providers, no pagination needed
+  }, []);
 
   const onProviderPress = useCallback(
     (providerId: string) => {
@@ -152,7 +150,8 @@ const mapStateToProps = (state: RootState): StateProps => ({
 
 const mapDispatchToProps: DispatchProps = {
   setProviderSelectionService,
-  fetchProviderSelectionPage,
+  startProviderSelectionListener,
+  stopProviderSelectionListener,
 };
 
 const localStyles = StyleSheet.create({

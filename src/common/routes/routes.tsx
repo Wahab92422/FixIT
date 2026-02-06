@@ -58,7 +58,10 @@ const Routes: React.FC<IProps> = ({ currentUser, toastMessage }) => {
         }}>
         {toastMessage && <ToastView />}
         <FlashMessage position={'bottom'} textProps={{ allowFontScaling: false }} />
-        <StatusBar backgroundColor={theme.primaryDark} barStyle="dark-content" />
+        <StatusBar
+          backgroundColor={theme.primaryDark}
+          barStyle={currentUser ? 'light-content' : 'dark-content'}
+        />
         {currentUser ? <DrawerNavRoutes /> : <AuthNav />}
       </NavigationContainer>
       <SafeAreaView style={styles.safeAreaBottom(!!currentUser)} edges={{ bottom: 'additive' }} />

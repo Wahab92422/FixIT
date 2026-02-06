@@ -8,7 +8,10 @@ import { BookingCard, CustomHeader, RNText } from '../../../../components';
 import { ScreenEnum } from '../../../../constants';
 import { useTheme } from '../../../../contexts/theme-context';
 import type { Booking, User } from '../../../../data/models/domain';
-import { fetchCustomerRecentBookings } from '../../../../redux/slice/bookings/bookings-slice';
+import {
+  startCustomerBookingsListener,
+  stopBookingListeners,
+} from '../../../../redux/slice/bookings/bookings-slice';
 import type { RootState } from '../../../../redux/store';
 import type { MainNavParamList } from '../../../../routes/param-list';
 import { styles } from './styles';
@@ -20,7 +23,8 @@ interface StateProps {
 }
 
 interface DispatchProps {
-  fetchCustomerRecentBookings: () => void;
+  startCustomerBookingsListener: () => void;
+  stopBookingListeners: () => void;
 }
 
 type Props = StateProps & DispatchProps;
@@ -29,18 +33,18 @@ const CustomerDashboardScreen = ({
   currentUser,
   customerRecentBookings,
   bookingsLoading,
-  fetchCustomerRecentBookings: fetchCustomerRecentBookingsProp,
+  startCustomerBookingsListener: startListener,
+  stopBookingListeners: stopListeners,
 }: Props) => {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<MainNavParamList>>();
 
-  const load = useCallback(() => {
-    fetchCustomerRecentBookingsProp();
-  }, [fetchCustomerRecentBookingsProp]);
-
   React.useEffect(() => {
-    load();
-  }, [load]);
+    startListener();
+    return () => {
+      stopListeners();
+    };
+  }, [startListener, stopListeners]);
 
   const showBookingsLoading = bookingsLoading && customerRecentBookings.length === 0;
 
@@ -91,7 +95,7 @@ const CustomerDashboardScreen = ({
               <BookingCard
                 key={b.id}
                 booking={b}
-                onPress={() => navigation.navigate(ScreenEnum.AppointmentDetails, { booking: b })}
+                onPress={() => navigation.navigate(ScreenEnum.OrderDetails, { booking: b })}
               />
             ))}
           </View>
@@ -114,7 +118,8 @@ const mapStateToProps = (state: RootState): StateProps => ({
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchCustomerRecentBookings,
+  startCustomerBookingsListener,
+  stopBookingListeners,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(CustomerDashboardScreen);

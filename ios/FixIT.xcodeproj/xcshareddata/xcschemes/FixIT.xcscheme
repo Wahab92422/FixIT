@@ -45,9 +45,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "hls_mobile.app"
-            BlueprintName = "hls"
-            ReferencedContainer = "container:HLS.xcodeproj">
+            BuildableName = "FixIT.app"
+            BlueprintName = "FixIT"
+            ReferencedContainer = "container:FixIT.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -67,6 +67,15 @@
             ReferencedContainer = "container:HLS.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <MacroExpansion>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
+            BuildableName = "hls_mobile.app"
+            BlueprintName = "hls"
+            ReferencedContainer = "container:HLS.xcodeproj">
+         </BuildableReference>
+      </MacroExpansion>
    </ProfileAction>
    <AnalyzeAction
       buildConfiguration = "Debug">

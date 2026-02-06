@@ -16,6 +16,7 @@ export enum ScreenEnum {
   BottomTabNav = 'BottomTabNav',
   Dashoard = 'Dashoard',
   Services = 'Services',
+  Bookings = 'Bookings',
   Profile = 'Profile',
   EditProfile = 'EditProfile',
   ChangePassword = 'ChangePassword',
@@ -23,5 +24,8 @@ export enum ScreenEnum {
   ProviderSelection = 'ProviderSelection',
   ProviderDetails = 'ProviderDetails',
   BookingRequest = 'BookingRequest',
-  AppointmentDetails = 'AppointmentDetails',
+  OrderDetails = 'OrderDetails',
+  ProviderBookingRequests = 'ProviderBookingRequests',
+  BookingHistory = 'BookingHistory',
+  BookingDetails = 'BookingDetails',
 }
